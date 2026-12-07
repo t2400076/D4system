@@ -1,26 +1,42 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}安否確認システム{% endblock %}</title>
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-    <header>
-        <h1>安否確認システム</h1>
-    </header>
+    <!-- ヘッダー -->
+    {% include 'common/_header.html' %}
 
-    <main>
-        {% block content %}
-        {% endblock %}
-    </main>
+    <div class="layout">
 
-    <footer>
-        <p>&copy; 安否確認システム</p>
-    </footer>
+        <!-- サイドバー -->
+        {% include 'common/_sidebar.html' %}
+
+        <!-- メインコンテンツ -->
+        <main class="main-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+    <!-- フッター -->
+    {% include 'common/_footer.html' %}
+
+    {% block extra_js %}{% endblock %}
 
 </body>
 </html>
