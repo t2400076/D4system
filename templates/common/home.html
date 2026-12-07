@@ -1,11 +1,20 @@
+
 {% extends 'base.html' %}
 
 {% block title %}ホーム | 安否確認システム{% endblock %}
 
 {% block content %}
-<h2>ホーム</h2>
+    <h2 class="page-title">ホーム</h2>
 
-<p>安否確認システムへようこそ。</p>
+    <p class="page-description">
+        安否確認システムへようこそ。
+    </p>
 
-<p>共通テンプレートとCSSの動作確認ページです。</p>
+    <div class="card">
+        <h3>共通レイアウト</h3>
+        <p>共通カードの表示確認です。</p>
+
+        <a href="#" class="btn btn-primary">詳細を見る</a>
+        <a href="#" class="btn btn-secondary">戻る</a>
+    </div>
 {% endblock %}
