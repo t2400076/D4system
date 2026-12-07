@@ -1,0 +1,25 @@
+
+<aside class="sidebar">
+    <nav>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{% url 'home' %}">ホーム</a>
+            </li>
+            <li>
+                <a href="#">安否情報</a>
+            </li>
+            <li>
+                <a href="#">地震情報</a>
+            </li>
+
+            {% if request.user.is_staff %}
+                <li>
+                    <a href="#">社員管理</a>
+                </li>
+                <li>
+                    <a href="#">通知設定</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+</aside>

@@ -1,0 +1,99 @@
+
+/* 全体レイアウト */
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ヘッダー */
+.header {
+    height: 60px;
+    background-color: #2c3e50;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 25px;
+}
+
+.header-logo {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.header-user {
+    font-size: 14px;
+}
+
+/* メインレイアウト */
+.layout {
+    display: flex;
+    flex: 1;
+    min-height: 70vh;
+}
+
+/* サイドバー */
+.sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background-color: #34495e;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu a {
+    display: block;
+    padding: 16px 20px;
+    color: white;
+    text-decoration: none;
+}
+
+.sidebar-menu a:hover {
+    background-color: #455d75;
+}
+
+/* メインコンテンツ */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    background-color: #f5f5f5;
+}
+
+/* フッター */
+.footer {
+    background-color: #2c3e50;
+    color: white;
+    text-align: center;
+    padding: 12px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .sidebar-menu a {
+        padding: 12px;
+    }
+
+    .main-content {
+        padding: 15px;
+    }
+}

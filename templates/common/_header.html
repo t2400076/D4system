@@ -1,0 +1,10 @@
+
+<header class="header">
+    <div class="header-logo">
+        安否確認システム
+    </div>
+
+    <div class="header-user">
+        {{ request.user.username|default:"ゲスト" }}
+    </div>
+</header>
