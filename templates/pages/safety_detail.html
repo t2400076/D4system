@@ -1,0 +1,72 @@
+
+{% extends 'base.html' %}
+
+{% block title %}安否情報詳細 | 安否確認システム{% endblock %}
+
+{% block content %}
+<h2 class="page-title">安否情報詳細</h2>
+
+<p class="page-description">
+    社員の安否状況と回答内容を確認できます。
+</p>
+
+<div class="card">
+    <h3>社員情報</h3>
+
+    <table>
+        <tr>
+            <th>社員番号</th>
+            <td>0001</td>
+        </tr>
+        <tr>
+            <th>氏名</th>
+            <td>山田 太郎</td>
+        </tr>
+        <tr>
+            <th>所属</th>
+            <td>営業部</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>安否状況</h3>
+
+    <table>
+        <tr>
+            <th>回答状況</th>
+            <td>無事</td>
+        </tr>
+        <tr>
+            <th>現在地</th>
+            <td>山梨県甲府市</td>
+        </tr>
+        <tr>
+            <th>回答日時</th>
+            <td>2026年12月7日 18:30</td>
+        </tr>
+        <tr>
+            <th>コメント</th>
+            <td>自宅にいます。けがはありません。</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>管理者メモ</h3>
+
+    <textarea rows="4"
+              placeholder="確認事項や対応内容を入力してください。"></textarea>
+
+    <p>
+        <button type="button" class="btn btn-primary">
+            保存
+        </button>
+    </p>
+</div>
+
+<a href="{% url 'safety_list' %}" class="btn btn-secondary">
+    一覧に戻る
+</a>
+
+{% endblock %}

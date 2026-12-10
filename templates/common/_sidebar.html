@@ -5,21 +5,34 @@
             <li>
                 <a href="{% url 'home' %}">ホーム</a>
             </li>
+
             <li>
-                <a href="#">安否情報</a>
+                <a href="{% url 'safety_input' %}">安否情報入力</a>
             </li>
             <li>
-                <a href="#">地震情報</a>
+                <a href="{% url 'safety_list' %}">安否情報一覧</a>
+            </li>
+            <li>
+                <a href="{% url 'safety_unanswered' %}">未回答者一覧</a>
             </li>
 
-            {% if request.user.is_staff %}
-                <li>
-                    <a href="#">社員管理</a>
-                </li>
-                <li>
-                    <a href="#">通知設定</a>
-                </li>
-            {% endif %}
+            <li>
+                <a href="{% url 'earthquake_list' %}">地震情報</a>
+            </li>
+
+            {# {% if request.user.is_staff %} #}
+            <li>
+                <a href="{% url 'employee_list' %}">社員管理</a>
+            </li>
+            <li>
+                <a href="{% url 'notification_settings' %}">通知設定</a>
+            </li>
+            {# {% endif %} #}
+
+            <li>
+                <a href="{% url 'login' %}">ログイン</a>
+            </li>
+            
         </ul>
     </nav>
 </aside>

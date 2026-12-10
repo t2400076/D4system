@@ -1,0 +1,81 @@
+
+{% extends 'base.html' %}
+
+{% block title %}安否情報一覧 | 安否確認システム{% endblock %}
+
+{% block content %}
+<h2 class="page-title">安否情報一覧</h2>
+
+<p class="page-description">
+    社員全体の安否状況を確認できます。
+</p>
+
+<div class="card">
+    <h3>検索・絞り込み</h3>
+
+    <form>
+        <input type="text" placeholder="社員名・社員番号で検索">
+
+        <select>
+            <option value="">すべての状況</option>
+            <option value="safe">無事</option>
+            <option value="injured">負傷</option>
+            <option value="unknown">確認中・その他</option>
+            <option value="unanswered">未回答</option>
+        </select>
+
+        <button type="button" class="btn btn-primary">
+            検索
+        </button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>安否状況一覧</h3>
+
+    <p>対象社員数：3名</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>社員番号</th>
+                <th>氏名</th>
+                <th>安否状況</th>
+                <th>現在地</th>
+                <th>回答日時</th>
+                <th>詳細</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>0001</td>
+                <td>山田 太郎</td>
+                <td>無事</td>
+                <td>甲府市</td>
+                <td>12/07 18:30</td>
+                <td><a href="{% url 'safety_detail' %}">詳細</a></td>
+            </tr>
+
+            <tr>
+                <td>0002</td>
+                <td>佐藤 花子</td>
+                <td>負傷</td>
+                <td>甲府市</td>
+                <td>12/07 18:35</td>
+                <td><a href="{% url 'safety_detail' %}">詳細</a></td>
+            </tr>
+
+            <tr>
+                <td>0003</td>
+                <td>鈴木 一郎</td>
+                <td>未回答</td>
+                <td>-</td>
+                <td>-</td>
+                <td><a href="{% url 'safety_detail' %}">詳細</a></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

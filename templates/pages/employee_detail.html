@@ -1,0 +1,82 @@
+
+{% extends 'base.html' %}
+
+{% block title %}社員詳細 | 安否確認システム{% endblock %}
+
+{% block content %}
+<h2 class="page-title">社員詳細</h2>
+
+<p class="page-description">
+    社員の基本情報と連絡先を確認できます。
+</p>
+
+<div class="card">
+    <h3>基本情報</h3>
+
+    <table>
+        <tr>
+            <th>社員番号</th>
+            <td>0001</td>
+        </tr>
+        <tr>
+            <th>氏名</th>
+            <td>山田 太郎</td>
+        </tr>
+        <tr>
+            <th>氏名（フリガナ）</th>
+            <td>ヤマダ タロウ</td>
+        </tr>
+        <tr>
+            <th>所属</th>
+            <td>総務部</td>
+        </tr>
+        <tr>
+            <th>役職</th>
+            <td>一般社員</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>連絡先・所在地</h3>
+
+    <table>
+        <tr>
+            <th>電話番号</th>
+            <td>090-0000-0001</td>
+        </tr>
+        <tr>
+            <th>メールアドレス</th>
+            <td>yamada@example.com</td>
+        </tr>
+        <tr>
+            <th>住所</th>
+            <td>山梨県甲府市○○町</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>安否確認情報</h3>
+
+    <table>
+        <tr>
+            <th>最新の安否状況</th>
+            <td>無事</td>
+        </tr>
+        <tr>
+            <th>最終回答日時</th>
+            <td>2026年12月7日 18:30</td>
+        </tr>
+        <tr>
+            <th>コメント</th>
+            <td>自宅にいます。問題ありません。</td>
+        </tr>
+    </table>
+</div>
+
+<a href="{% url 'employee_list' %}" class="btn btn-secondary">
+    社員一覧に戻る
+</a>
+
+{% endblock %}

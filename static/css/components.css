@@ -53,3 +53,21 @@
 .btn-secondary:hover {
     background-color: #ccc;
 }
+
+/* 共通テーブル */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background-color: #ecf0f1;
+    font-weight: bold;
+}
