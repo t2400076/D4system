@@ -1,0 +1,75 @@
+
+{% extends 'base.html' %}
+
+{% block title %}未回答者一覧 | 安否確認システム{% endblock %}
+
+{% block content %}
+<h2 class="page-title">未回答者一覧</h2>
+
+<p class="page-description">
+    安否確認に回答していない社員を確認できます。
+</p>
+
+<div class="card">
+    <h3>未回答状況</h3>
+
+    <p>未回答者数：2名</p>
+    <p>対象社員数：10名</p>
+    <p>回答率：80%</p>
+</div>
+
+<div class="card">
+    <h3>未回答者</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>社員番号</th>
+                <th>氏名</th>
+                <th>所属</th>
+                <th>連絡先</th>
+                <th>詳細</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>0003</td>
+                <td>鈴木 一郎</td>
+                <td>営業部</td>
+                <td>090-0000-0001</td>
+                <td>
+                    <a href="{% url 'safety_detail' %}">詳細</a>
+                </td>
+            </tr>
+
+            <tr>
+                <td>0005</td>
+                <td>田中 次郎</td>
+                <td>総務部</td>
+                <td>090-0000-0002</td>
+                <td>
+                    <a href="{% url 'safety_detail' %}">詳細</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>未回答者への対応</h3>
+
+    <p>
+        未回答者に対して、電話などで直接状況を確認してください。
+    </p>
+
+    <button type="button" class="btn btn-primary">
+        未回答者に通知
+    </button>
+</div>
+
+<a href="{% url 'safety_list' %}" class="btn btn-secondary">
+    安否情報一覧に戻る
+</a>
+
+{% endblock %}

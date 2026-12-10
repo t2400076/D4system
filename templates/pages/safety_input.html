@@ -1,0 +1,54 @@
+
+{% extends 'base.html' %}
+
+{% block title %}安否情報入力 | 安否確認システム{% endblock %}
+
+{% block content %}
+<h2 class="page-title">安否情報入力</h2>
+
+<p class="page-description">
+    現在のあなたの安否状況を入力してください。
+</p>
+
+<div class="card">
+    <h3>安否状況</h3>
+
+    <p>現在の状況を選択してください。</p>
+
+    <label>
+        <input type="radio" name="safety_status" value="safe">
+        無事
+    </label>
+    <br>
+
+    <label>
+        <input type="radio" name="safety_status" value="injured">
+        負傷している
+    </label>
+    <br>
+
+    <label>
+        <input type="radio" name="safety_status" value="unknown">
+        その他・確認中
+    </label>
+</div>
+
+<div class="card">
+    <h3>現在地</h3>
+
+    <label for="location">現在いる場所</label>
+    <input type="text" id="location"
+           placeholder="例：山梨県甲府市">
+
+    <h3>コメント</h3>
+
+    <label for="comment">詳細情報</label>
+    <textarea id="comment" rows="4"
+              placeholder="現在の状況や連絡事項を入力してください。"></textarea>
+</div>
+
+<button type="button" class="btn btn-primary">
+    安否情報を送信
+</button>
+
+{% endblock %}

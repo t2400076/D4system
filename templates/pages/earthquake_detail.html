@@ -1,0 +1,119 @@
+
+{% extends 'base.html' %}
+
+{% block title %}地震情報詳細 | 安否確認システム{% endblock %}
+
+{% block content %}
+<h2 class="page-title">地震情報詳細</h2>
+
+<p class="page-description">
+    地震の影響が想定される地域と、その地域にいる社員を確認できます。
+</p>
+
+<div class="card">
+    <h3>地震の基本情報</h3>
+
+    <table>
+        <tr>
+            <th>発生日時</th>
+            <td>2026年12月7日 18:00</td>
+        </tr>
+        <tr>
+            <th>震源地</th>
+            <td>山梨県中・西部</td>
+        </tr>
+        <tr>
+            <th>最大震度</th>
+            <td>震度4</td>
+        </tr>
+        <tr>
+            <th>マグニチュード</th>
+            <td>M4.5</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>地域別の影響状況</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>地域</th>
+                <th>震度</th>
+                <th>対象社員数</th>
+                <th>回答済み</th>
+                <th>未回答</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>甲府市</td>
+                <td>震度4</td>
+                <td>8名</td>
+                <td>7名</td>
+                <td>1名</td>
+            </tr>
+            <tr>
+                <td>甲斐市</td>
+                <td>震度3</td>
+                <td>4名</td>
+                <td>3名</td>
+                <td>1名</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>対象社員一覧</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>社員番号</th>
+                <th>氏名</th>
+                <th>所在地</th>
+                <th>安否状況</th>
+                <th>詳細</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>0001</td>
+                <td>山田 太郎</td>
+                <td>甲府市</td>
+                <td>無事</td>
+                <td>
+                    <a href="{% url 'safety_detail' %}">確認</a>
+                </td>
+            </tr>
+            <tr>
+                <td>0002</td>
+                <td>佐藤 花子</td>
+                <td>甲府市</td>
+                <td>負傷</td>
+                <td>
+                    <a href="{% url 'safety_detail' %}">確認</a>
+                </td>
+            </tr>
+            <tr>
+                <td>0003</td>
+                <td>鈴木 一郎</td>
+                <td>甲斐市</td>
+                <td>未回答</td>
+                <td>
+                    <a href="{% url 'safety_detail' %}">確認</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<a href="{% url 'earthquake_list' %}" class="btn btn-secondary">
+    地震情報一覧に戻る
+</a>
+
+{% endblock %}

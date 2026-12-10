@@ -1,0 +1,83 @@
+
+{% extends 'base.html' %}
+
+{% block title %}通知設定 | 安否確認システム{% endblock %}
+
+{% block content %}
+<h2 class="page-title">通知設定</h2>
+
+<p class="page-description">
+    安否確認のリマインド通知に関する設定を変更できます。
+</p>
+
+<div class="card">
+    <h3>リマインド通知</h3>
+
+    <div class="form-group">
+        <label>リマインド通知の利用</label>
+
+        <label>
+            <input type="radio" name="reminder" value="on" checked>
+            ON（通知する）
+        </label>
+
+        <label>
+            <input type="radio" name="reminder" value="off">
+            OFF（通知しない）
+        </label>
+    </div>
+</div>
+
+<div class="card">
+    <h3>通知間隔</h3>
+
+    <p>安否情報が未回答の社員に対して、何時間ごとに通知するかを設定します。</p>
+
+    <div class="form-group">
+        <label>
+            <input type="radio" name="interval" value="3">
+            3時間ごと
+        </label>
+
+        <label>
+            <input type="radio" name="interval" value="6" checked>
+            6時間ごと
+        </label>
+
+        <label>
+            <input type="radio" name="interval" value="9">
+            9時間ごと
+        </label>
+
+        <label>
+            <input type="radio" name="interval" value="12">
+            12時間ごと
+        </label>
+    </div>
+</div>
+
+<div class="card">
+    <h3>通知対象</h3>
+
+    <div class="form-group">
+        <label>
+            <input type="checkbox" checked>
+            安否情報が未回答の社員
+        </label>
+    </div>
+
+    <div class="form-group">
+        <label>
+            <input type="checkbox" checked>
+            安否状況が「負傷」の社員
+        </label>
+    </div>
+</div>
+
+<div class="card">
+    <p>※現在は画面の仮実装です。設定の保存や実際の通知送信は行われません。</p>
+
+    <button type="button" class="btn">設定を保存</button>
+</div>
+
+{% endblock %}

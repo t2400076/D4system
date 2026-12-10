@@ -1,0 +1,87 @@
+
+{% extends 'base.html' %}
+
+{% block title %}社員一覧 | 安否確認システム{% endblock %}
+
+{% block content %}
+<h2 class="page-title">社員管理</h2>
+
+<p class="page-description">
+    登録されている社員の情報を確認できます。
+</p>
+
+<div class="card">
+    <h3>社員検索</h3>
+
+    <div class="form-group">
+        <label for="keyword">社員番号・氏名</label>
+        <input type="text" id="keyword" placeholder="検索キーワードを入力">
+    </div>
+
+    <div class="form-group">
+        <label for="department">所属</label>
+        <select id="department">
+            <option value="">すべて</option>
+            <option>総務部</option>
+            <option>営業部</option>
+            <option>開発部</option>
+        </select>
+    </div>
+
+    <button type="button" class="btn">検索</button>
+</div>
+
+<div class="card">
+    <div class="section-header">
+        <h3>社員一覧</h3>
+        <span>登録社員数：3名</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>社員番号</th>
+                <th>氏名</th>
+                <th>所属</th>
+                <th>住所</th>
+                <th>電話番号</th>
+                <th>詳細</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>0001</td>
+                <td>山田 太郎</td>
+                <td>総務部</td>
+                <td>山梨県甲府市</td>
+                <td>090-0000-0001</td>
+                <td>
+                    <a href="{% url 'employee_detail' %}">確認</a>
+                </td>
+            </tr>
+            <tr>
+                <td>0002</td>
+                <td>佐藤 花子</td>
+                <td>営業部</td>
+                <td>山梨県甲斐市</td>
+                <td>090-0000-0002</td>
+                <td>
+                    <a href="{% url 'employee_detail' %}">確認</a>
+                </td>
+            </tr>
+            <tr>
+                <td>0003</td>
+                <td>鈴木 一郎</td>
+                <td>開発部</td>
+                <td>山梨県笛吹市</td>
+                <td>090-0000-0003</td>
+                <td>
+                    <a href="{% url 'employee_detail' %}">確認</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
