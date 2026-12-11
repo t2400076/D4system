@@ -71,3 +71,156 @@ th {
     background-color: #ecf0f1;
     font-weight: bold;
 }
+
+
+/* ===== 安否状況確認画面 ===== */
+
+.safety-page {
+    width: 100%;
+}
+
+.safety-search h3,
+.safety-table-card h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #2c3e50;
+    font-size: 18px;
+}
+
+.safety-search-form {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.search-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.search-item label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #444;
+}
+
+.search-item input,
+.search-item select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: white;
+    font-size: 14px;
+}
+
+.search-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.safety-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.safety-period {
+    font-size: 13px;
+    color: #666;
+}
+
+.safety-count {
+    font-size: 14px;
+    color: #555;
+}
+
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.safety-table {
+    min-width: 650px;
+}
+
+.safety-table th {
+    background-color: #eaf0f7;
+    color: #2c3e50;
+    white-space: nowrap;
+}
+
+.safety-table td {
+    padding: 14px 12px;
+}
+
+.safety-table tbody tr:hover {
+    background-color: #f5f8fc;
+}
+
+.safety-table a {
+    color: #2471a3;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.safety-table a:hover {
+    text-decoration: underline;
+}
+
+/* 安否状況ラベル */
+.status-label {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-safe {
+    background-color: #d5f5e3;
+    color: #196f3d;
+}
+
+.status-injured {
+    background-color: #fadbd8;
+    color: #922b21;
+}
+
+.status-unanswered {
+    background-color: #fcf3cf;
+    color: #9a7d0a;
+}
+
+/* 注意が必要な社員 */
+.safety-row-danger {
+    background-color: #fff5f5;
+}
+
+.safety-row-unanswered {
+    background-color: #fffdf2;
+}
+
+@media (max-width: 768px) {
+    .safety-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-item {
+        width: 100%;
+    }
+
+    .search-buttons {
+        justify-content: flex-start;
+    }
+}
