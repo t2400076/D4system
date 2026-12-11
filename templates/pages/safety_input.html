@@ -4,51 +4,161 @@
 {% block title %}安否情報入力 | 安否確認システム{% endblock %}
 
 {% block content %}
+
 <h2 class="page-title">安否情報入力</h2>
 
 <p class="page-description">
-    現在のあなたの安否状況を入力してください。
+    現在のあなたと家族の安否状況を入力してください。
 </p>
 
-<div class="card">
-    <h3>安否状況</h3>
+<form method="POST">
+    {% csrf_token %}
 
-    <p>現在の状況を選択してください。</p>
+    <!-- 名前・本人の安否・家族の安否 -->
+    <div class="card">
+        <h3>お名前</h3>
+        <input
+            type="text"
+            name="name"
+            placeholder="例：山田太郎"
+            required
+        >
 
-    <label>
-        <input type="radio" name="safety_status" value="safe">
-        無事
-    </label>
-    <br>
+        <h3>本人の安否</h3>
+        <label>
+            <input type="radio" name="safety_status" value="safe" required>
+            無事
+        </label><br>
 
-    <label>
-        <input type="radio" name="safety_status" value="injured">
-        負傷している
-    </label>
-    <br>
+        <label>
+            <input type="radio" name="safety_status" value="minor">
+            軽症
+        </label><br>
 
-    <label>
-        <input type="radio" name="safety_status" value="unknown">
-        その他・確認中
-    </label>
-</div>
+        <label>
+            <input type="radio" name="safety_status" value="serious">
+            重症
+        </label>
 
-<div class="card">
-    <h3>現在地</h3>
+        <h3>家族の安否</h3>
+        <label>
+            <input type="radio" name="family_status" value="safe" required>
+            全員無事
+        </label><br>
 
-    <label for="location">現在いる場所</label>
-    <input type="text" id="location"
-           placeholder="例：山梨県甲府市">
+        <label>
+            <input type="radio" name="family_status" value="partial">
+            一部に被害あり
+        </label><br>
 
-    <h3>コメント</h3>
+        <label>
+            <input type="radio" name="family_status" value="all">
+            全員に被害あり
+        </label><br>
 
-    <label for="comment">詳細情報</label>
-    <textarea id="comment" rows="4"
-              placeholder="現在の状況や連絡事項を入力してください。"></textarea>
-</div>
+        <label>
+            <input type="radio" name="family_status" value="unknown">
+            確認できない
+        </label>
+    </div>
 
-<button type="button" class="btn btn-primary">
-    安否情報を送信
-</button>
+    <!-- 現在地 -->
+    <div class="card">
+        <h3>現在地</h3>
+
+        <label>
+            <input type="radio" name="location" value="home" required>
+            自宅
+        </label><br>
+
+        <label>
+            <input type="radio" name="location" value="work">
+            勤務先
+        </label><br>
+
+        <label>
+            <input type="radio" name="location" value="shelter">
+            避難所
+        </label><br>
+
+        <label>
+            <input type="radio" name="location" value="other" id="location_other">
+            その他
+        </label>
+
+        <!-- その他を選択した場合 -->
+        <div id="municipality_area" style="display: none; margin-top: 15px;">
+
+            <h3>市町村</h3>
+
+            <select name="municipality" id="municipality">
+                <option value="" disabled selected>
+                    市町村を選択してください
+                </option>
+                <option value="甲府市">甲府市</option>
+                <option value="富士吉田市">富士吉田市</option>
+                <option value="都留市">都留市</option>
+                <option value="山梨市">山梨市</option>
+                <option value="大月市">大月市</option>
+                <option value="韮崎市">韮崎市</option>
+                <option value="南アルプス市">南アルプス市</option>
+                <option value="北杜市">北杜市</option>
+                <option value="甲斐市">甲斐市</option>
+                <option value="笛吹市">笛吹市</option>
+                <option value="上野原市">上野原市</option>
+                <option value="甲州市">甲州市</option>
+                <option value="中央市">中央市</option>
+                <option value="市川三郷町">市川三郷町</option>
+                <option value="早川町">早川町</option>
+                <option value="身延町">身延町</option>
+                <option value="南部町">南部町</option>
+                <option value="富士川町">富士川町</option>
+                <option value="昭和町">昭和町</option>
+                <option value="道志村">道志村</option>
+                <option value="西桂町">西桂町</option>
+                <option value="忍野村">忍野村</option>
+                <option value="山中湖村">山中湖村</option>
+                <option value="鳴沢村">鳴沢村</option>
+                <option value="富士河口湖町">富士河口湖町</option>
+                <option value="小菅村">小菅村</option>
+                <option value="丹波山村">丹波山村</option>
+            </select>
+
+        </div>
+    </div>
+
+    <!-- 送信ボタン -->
+    <button type="submit" class="btn btn-primary">
+        安否情報を送信
+    </button>
+
+</form>
+
+<script>
+    const locationRadios = document.querySelectorAll(
+        'input[name="location"]'
+    );
+
+    const locationOther = document.getElementById("location_other");
+    const municipalityArea = document.getElementById("municipality_area");
+    const municipality = document.getElementById("municipality");
+
+    function updateMunicipality() {
+        if (locationOther.checked) {
+            municipalityArea.style.display = "block";
+            municipality.required = true;
+        } else {
+            municipalityArea.style.display = "none";
+            municipality.required = false;
+            municipality.value = "";
+        }
+    }
+
+    locationRadios.forEach(radio => {
+        radio.addEventListener("change", updateMunicipality);
+    });
+
+    updateMunicipality();
+</script>
 
 {% endblock %}
