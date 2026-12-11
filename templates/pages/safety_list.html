@@ -1,81 +1,104 @@
 
 {% extends 'base.html' %}
 
-{% block title %}安否情報一覧 | 安否確認システム{% endblock %}
+{% block title %}安否状況確認 | 安否確認システム{% endblock %}
 
 {% block content %}
-<h2 class="page-title">安否情報一覧</h2>
+<div class="safety-page">
 
-<p class="page-description">
-    社員全体の安否状況を確認できます。
-</p>
+    <h2 class="page-title">安否状況確認</h2>
+    <p class="page-description">
+        直近2週間の発報情報から社員の安否状況を確認できます。
+    </p>
 
-<div class="card">
-    <h3>検索・絞り込み</h3>
+    <!-- 検索・絞り込み -->
+    <div class="card safety-search">
+        <h3>検索・絞り込み</h3>
 
-    <form>
-        <input type="text" placeholder="社員名・社員番号で検索">
+        <form class="safety-search-form">
+            <div class="search-item">
+                <label for="employee-search">社員名・社員番号</label>
+                <input
+                    id="employee-search"
+                    type="text"
+                    placeholder="社員名・社員番号を入力">
+            </div>
 
-        <select>
-            <option value="">すべての状況</option>
-            <option value="safe">無事</option>
-            <option value="injured">負傷</option>
-            <option value="unknown">確認中・その他</option>
-            <option value="unanswered">未回答</option>
-        </select>
+            <div class="search-item">
+                <label for="safety-status">安否状況</label>
+                <select id="safety-status">
+                    <option value="">すべて</option>
+                    <option value="safe">無事</option>
+                    <option value="injured">負傷</option>
+                    <option value="unknown">確認中・その他</option>
+                    <option value="unanswered">未回答</option>
+                </select>
+            </div>
 
-        <button type="button" class="btn btn-primary">
-            検索
-        </button>
-    </form>
+            <div class="search-buttons">
+                <button type="button" class="btn btn-primary">
+                    検索
+                </button>
+                <button type="reset" class="btn btn-secondary">
+                    クリア
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 安否状況一覧 -->
+    <div class="card safety-table-card">
+        <div class="safety-table-header">
+            <h3>安否状況一覧</h3>
+            <span class="safety-period">対象期間：直近2週間</span>
+        </div>
+
+        <p class="safety-count">対象社員数：3名</p>
+
+        <div class="table-scroll">
+            <table class="safety-table">
+                <thead>
+                    <tr>
+                        <th>社員番号</th>
+                        <th>氏名</th>
+                        <th>安否状況</th>
+                        <th>現在地</th>
+                        <th>回答日時</th>
+                        <th>詳細</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>0001</td>
+                        <td>山田 太郎</td>
+                        <td><span class="status-label status-safe">無事</span></td>
+                        <td>甲府市</td>
+                        <td>12/07 18:30</td>
+                        <td><a href="{% url 'safety_detail' %}">詳細</a></td>
+                    </tr>
+
+                    <tr class="safety-row-danger">
+                        <td>0002</td>
+                        <td>佐藤 花子</td>
+                        <td><span class="status-label status-injured">負傷</span></td>
+                        <td>甲府市</td>
+                        <td>12/07 18:35</td>
+                        <td><a href="{% url 'safety_detail' %}">詳細</a></td>
+                    </tr>
+
+                    <tr class="safety-row-unanswered">
+                        <td>0003</td>
+                        <td>鈴木 一郎</td>
+                        <td><span class="status-label status-unanswered">未回答</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><a href="{% url 'safety_detail' %}">詳細</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </div>
-
-<div class="card">
-    <h3>安否状況一覧</h3>
-
-    <p>対象社員数：3名</p>
-
-    <table>
-        <thead>
-            <tr>
-                <th>社員番号</th>
-                <th>氏名</th>
-                <th>安否状況</th>
-                <th>現在地</th>
-                <th>回答日時</th>
-                <th>詳細</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            <tr>
-                <td>0001</td>
-                <td>山田 太郎</td>
-                <td>無事</td>
-                <td>甲府市</td>
-                <td>12/07 18:30</td>
-                <td><a href="{% url 'safety_detail' %}">詳細</a></td>
-            </tr>
-
-            <tr>
-                <td>0002</td>
-                <td>佐藤 花子</td>
-                <td>負傷</td>
-                <td>甲府市</td>
-                <td>12/07 18:35</td>
-                <td><a href="{% url 'safety_detail' %}">詳細</a></td>
-            </tr>
-
-            <tr>
-                <td>0003</td>
-                <td>鈴木 一郎</td>
-                <td>未回答</td>
-                <td>-</td>
-                <td>-</td>
-                <td><a href="{% url 'safety_detail' %}">詳細</a></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
 {% endblock %}
