@@ -6,11 +6,9 @@ from django.utils import timezone
 from common.models import CustomUser, Alerm_info, safety
 
 
-# Create your views here.
+# 共通の仮画面
 def placeholder(request, title):
-    return render(request, 'pages/placeholder.html', {
-        'page_title': title,
-    })
+    return render(request, 'pages/placeholder.html', {'page_title': title})
 
 
 def safety_input(request):
@@ -18,28 +16,34 @@ def safety_input(request):
 
 
 def safety_list(request):
-    # 直近2週間の最新発報
+    # 直近2週間の発報一覧
     now = timezone.now()
     two_weeks_ago = now - timedelta(days=14)
-
-    latest_alert = Alerm_info.objects.filter(
+    alerts = Alerm_info.objects.filter(
         earthquake_place_time__gte=two_weeks_ago,
         earthquake_place_time__lte=now,
-    ).order_by('-earthquake_place_time', '-Alerm_id').first()
+    ).order_by('-earthquake_place_time', '-Alerm_id')
 
-    # 対象社員（現時点では有効なユーザー全員）
+    # 選択された発報を使用。初期表示は最新の発報
+    selected_alert_id = request.GET.get('alert_id', '')
+    latest_alert = alerts.first()
+    if selected_alert_id.isascii() and selected_alert_id.isdecimal():
+        selected_alert = alerts.filter(Alerm_id=int(selected_alert_id)).first()
+        if selected_alert is not None:
+            latest_alert = selected_alert
+
+    # 対象者は暫定的に有効なユーザー全員
     users = CustomUser.objects.filter(is_active=True).order_by('id')
 
-    # 最新発報に対する社員ごとの最新回答
+    # 選択した発報について社員ごとの最新回答を取得
     answers = {}
     if latest_alert:
-        for answer in safety.objects.filter(
-            Alerm=latest_alert
-        ).order_by('-anser_time', '-anser_id'):
+        for answer in safety.objects.filter(Alerm=latest_alert).order_by(
+            '-anser_time', '-anser_id'
+        ):
             if answer.user_id not in answers:
                 answers[answer.user_id] = answer
 
-    # 一覧表示用データと回答率
     safeties = []
     total_users = 0
     answered_users = 0
@@ -50,7 +54,6 @@ def safety_list(request):
         for user in users:
             total_users += 1
             answer = answers.get(user.id)
-
             if answer and answer.person_safety != 0:
                 answered_users += 1
             else:
@@ -66,11 +69,9 @@ def safety_list(request):
             })
 
     answer_rate = (
-        round(answered_users / total_users * 100, 1)
-        if total_users else 0
+        round(answered_users / total_users * 100, 1) if total_users else 0
     )
 
-    # 検索条件
     keyword = request.GET.get('keyword', '').strip()
     status = request.GET.get('status', '')
 
@@ -81,7 +82,6 @@ def safety_list(request):
             user = item['user']
             full_name = f'{user.last_name} {user.first_name}'
             full_name_no_space = f'{user.last_name}{user.first_name}'
-
             name_match = any(
                 keyword.lower() in text.lower()
                 for text in [
@@ -101,27 +101,23 @@ def safety_list(request):
                 filtered.append(item)
         safeties = filtered
 
-    # 安否状況による絞り込み
+    # 本人または家族に被害がある場合は「負傷」
     if status == 'safe':
         safeties = [
             item for item in safeties
-            if (
-                item['person_safety'] == 1 and item['family_safety'] == 1
-            )
+            if item['person_safety'] == 1 and item['family_safety'] == 1
         ]
-
     elif status == 'injured':
         safeties = [
             item for item in safeties
-            if (
-                item['person_safety'] in [2, 3] or item['family_safety'] in [2, 3]
-            )
+            if item['person_safety'] in [2, 3]
+            or item['family_safety'] in [2, 3]
         ]
-
     elif status == 'unknown':
         safeties = [
             item for item in safeties
-            if item['person_safety'] == 0 and item['answer'] is not None
+            if item['answer'] is not None
+            and item['person_safety'] == 0
         ]
     elif status == 'unanswered':
         safeties = [item for item in safeties if item['answer'] is None]
@@ -135,6 +131,8 @@ def safety_list(request):
         'unanswered_users': unanswered_users,
         'answer_rate': answer_rate,
         'latest_alert': latest_alert,
+        'alerts': alerts,
+        'selected_alert_id': latest_alert.Alerm_id if latest_alert else None,
     })
 
 
