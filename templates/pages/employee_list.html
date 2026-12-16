@@ -13,28 +13,39 @@
 <div class="card">
     <h3>社員検索</h3>
 
-    <div class="form-group">
-        <label for="keyword">社員番号・氏名</label>
-        <input type="text" id="keyword" placeholder="検索キーワードを入力">
-    </div>
+    <form method="GET" action="{% url 'employee_list' %}">
+        <div class="form-group">
+            <label for="keyword">社員番号・氏名</label>
+            <input
+                type="text"
+                id="keyword"
+                name="keyword"
+                value="{{ keyword }}"
+                placeholder="検索キーワードを入力"
+            >
+        </div>
 
-    <div class="form-group">
-        <label for="department">所属</label>
-        <select id="department">
-            <option value="">すべて</option>
-            <option>総務部</option>
-            <option>営業部</option>
-            <option>開発部</option>
-        </select>
-    </div>
+        <div class="form-group">
+            <label for="department">所属</label>
+            <select id="department" name="department">
+                <option value="">すべて</option>
+                {% for dept in departments %}
+                <option value="{{ dept }}"
+                    {% if selected_department == dept %}selected{% endif %}>
+                    {{ dept }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
 
-    <button type="button" class="btn">検索</button>
+        <button type="submit" class="btn">検索</button>
+    </form>
 </div>
 
 <div class="card">
     <div class="section-header">
         <h3>社員一覧</h3>
-        <span>登録社員数：3名</span>
+        <span>登録社員数：{{ employees|length }}名</span>
     </div>
 
     <table>
@@ -50,36 +61,22 @@
         </thead>
 
         <tbody>
+            {% for employee in employees %}
             <tr>
-                <td>0001</td>
-                <td>山田 太郎</td>
-                <td>総務部</td>
-                <td>山梨県甲府市</td>
-                <td>090-0000-0001</td>
+                <td>{{ employee.username }}</td>
+                <td>{{ employee.last_name }} {{ employee.first_name }}</td>
+                <td>{{ employee.belong }}</td>
+                <td>{{ employee.address }}</td>
+                <td>{{ employee.phone_number }}</td>
                 <td>
-                    <a href="{% url 'employee_detail' %}">確認</a>
+                    <a href="{% url 'employee_detail' %}?id={{ employee.id }}">確認</a>
                 </td>
             </tr>
+            {% empty %}
             <tr>
-                <td>0002</td>
-                <td>佐藤 花子</td>
-                <td>営業部</td>
-                <td>山梨県甲斐市</td>
-                <td>090-0000-0002</td>
-                <td>
-                    <a href="{% url 'employee_detail' %}">確認</a>
-                </td>
+                <td colspan="6">登録されている社員はいません。</td>
             </tr>
-            <tr>
-                <td>0003</td>
-                <td>鈴木 一郎</td>
-                <td>開発部</td>
-                <td>山梨県笛吹市</td>
-                <td>090-0000-0003</td>
-                <td>
-                    <a href="{% url 'employee_detail' %}">確認</a>
-                </td>
-            </tr>
+            {% endfor %}
         </tbody>
     </table>
 </div>
