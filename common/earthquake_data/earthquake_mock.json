@@ -1,0 +1,478 @@
+{
+  "mock_kind": "historical_reconstruction",
+  "Body": {
+    "Intensity": {
+      "Observation": {
+        "MaxInt": "5-",
+        "Pref": [
+          {
+            "Name": "山梨県",
+            "MaxInt": "5-",
+            "Area": [
+              {
+                "Name": "山梨県東部・富士五湖",
+                "MaxInt": "5-",
+                "City": [
+                  {
+                    "Name": "大月市",
+                    "Code": null,
+                    "MaxInt": "5-",
+                    "IntensityStation": [
+                      {
+                        "Name": "大月市御太刀",
+                        "Code": null,
+                        "Int": "5-"
+                      },
+                      {
+                        "Name": "大月市大月",
+                        "Code": null,
+                        "Int": "4"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "富士吉田市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "富士吉田市上吉田",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "都留市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "都留市上谷",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "上野原市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "上野原市役所",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "道志村",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "道志村釜之前",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "西桂町",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "西桂町小沼",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "忍野村",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "忍野村忍草",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "山中湖村",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "山中湖村山中",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "鳴沢村",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "鳴沢村役場",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "富士河口湖町",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "富士河口湖町船津",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "小菅村",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "小菅村小菅小学校",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "丹波山村",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "丹波山村丹波",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Name": "山梨県中・西部",
+                "MaxInt": "3",
+                "City": [
+                  {
+                    "Name": "甲府市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "甲府市相生",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "山梨市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "山梨市小原西",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "笛吹市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "笛吹市役所",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "山梨北杜市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "山梨北杜市長坂町",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "甲州市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "甲州市役所",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "富士川町",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": [
+                      {
+                        "Name": "富士川町鰍沢",
+                        "Code": null,
+                        "Int": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "甲斐市",
+                    "Code": null,
+                    "MaxInt": "2",
+                    "IntensityStation": [
+                      {
+                        "Name": "甲斐市篠原",
+                        "Code": null,
+                        "Int": "2"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "南アルプス市",
+                    "Code": null,
+                    "MaxInt": "2",
+                    "IntensityStation": [
+                      {
+                        "Name": "南アルプス市寺部",
+                        "Code": null,
+                        "Int": "2"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "中央市",
+                    "Code": null,
+                    "MaxInt": "2",
+                    "IntensityStation": [
+                      {
+                        "Name": "中央市大鳥居",
+                        "Code": null,
+                        "Int": "2"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "昭和町",
+                    "Code": null,
+                    "MaxInt": "2",
+                    "IntensityStation": [
+                      {
+                        "Name": "昭和町押越",
+                        "Code": null,
+                        "Int": "2"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "市川三郷町",
+                    "Code": null,
+                    "MaxInt": "2",
+                    "IntensityStation": [
+                      {
+                        "Name": "市川三郷町役場",
+                        "Code": null,
+                        "Int": "2"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "身延町",
+                    "Code": null,
+                    "MaxInt": "2",
+                    "IntensityStation": [
+                      {
+                        "Name": "身延町大磯小磯",
+                        "Code": null,
+                        "Int": "2"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "韮崎市",
+                    "Code": null,
+                    "MaxInt": "1",
+                    "IntensityStation": [
+                      {
+                        "Name": "韮崎市水神",
+                        "Code": null,
+                        "Int": "1"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "早川町",
+                    "Code": null,
+                    "MaxInt": "1",
+                    "IntensityStation": [
+                      {
+                        "Name": "早川町保",
+                        "Code": null,
+                        "Int": "1"
+                      }
+                    ]
+                  },
+                  {
+                    "Name": "山梨南部町",
+                    "Code": null,
+                    "MaxInt": "1",
+                    "IntensityStation": [
+                      {
+                        "Name": "山梨南部町内船",
+                        "Code": null,
+                        "Int": "1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Name": "神奈川県",
+            "Code": null,
+            "MaxInt": "4",
+            "Area": [
+              {
+                "Name": "神奈川県西部",
+                "Code": null,
+                "MaxInt": "4",
+                "City": [
+                  {
+                    "Name": "相模原緑区",
+                    "Code": null,
+                    "MaxInt": "4",
+                    "IntensityStation": []
+                  },
+                  {
+                    "Name": "厚木市",
+                    "Code": null,
+                    "MaxInt": "4",
+                    "IntensityStation": []
+                  },
+                  {
+                    "Name": "松田町",
+                    "Code": null,
+                    "MaxInt": "4",
+                    "IntensityStation": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Name": "東京都",
+            "Code": null,
+            "MaxInt": "3",
+            "Area": [
+              {
+                "Name": "東京都多摩西部",
+                "Code": null,
+                "MaxInt": "3",
+                "City": [
+                  {
+                    "Name": "八王子市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": []
+                  },
+                  {
+                    "Name": "青梅市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Name": "静岡県",
+            "Code": null,
+            "MaxInt": "3",
+            "Area": [
+              {
+                "Name": "静岡県東部",
+                "Code": null,
+                "MaxInt": "3",
+                "City": [
+                  {
+                    "Name": "小山町",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Name": "埼玉県",
+            "Code": null,
+            "MaxInt": "3",
+            "Area": [
+              {
+                "Name": "埼玉県秩父",
+                "Code": null,
+                "MaxInt": "3",
+                "City": [
+                  {
+                    "Name": "秩父市",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Name": "群馬県",
+            "Code": null,
+            "MaxInt": "3",
+            "Area": [
+              {
+                "Name": "群馬県南部",
+                "Code": null,
+                "MaxInt": "3",
+                "City": [
+                  {
+                    "Name": "神流町",
+                    "Code": null,
+                    "MaxInt": "3",
+                    "IntensityStation": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "mock_note": "実記録から一部再構成。県外は確認済み市区町村のみ抜粋。"
+}

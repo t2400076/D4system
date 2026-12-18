@@ -28,3 +28,5 @@ setting.pyにて
     ```
     これを削除
     
+# 導入ライブラリ
+- python -m pip install -r requirements.txt

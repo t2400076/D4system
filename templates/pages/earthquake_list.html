@@ -7,77 +7,33 @@
 <h2 class="page-title">地震情報</h2>
 
 <p class="page-description">
-    発生した地震の情報と、対象地域にいる社員の状況を確認できます。
+    earthquake_data/place.json に登録されている対象地域を表示します。
 </p>
 
 <div class="card">
-    <h3>地震情報一覧</h3>
-
+    <h3>対象地域一覧</h3>
     <table>
         <thead>
             <tr>
-                <th>発生日時</th>
-                <th>震源地</th>
-                <th>最大震度</th>
-                <th>対象地域</th>
-                <th>対象社員数</th>
-                <th>詳細</th>
+                <th>都道府県</th>
+                <th>市区町村</th>
+                <th>震度情報</th>
+                <th>有効</th>
             </tr>
         </thead>
-
         <tbody>
+            {% for place in places %}
             <tr>
-                <td>2026/12/07 18:00</td>
-                <td>山梨県中・西部</td>
-                <td>震度4</td>
-                <td>甲府市・甲斐市</td>
-                <td>12名</td>
-                <td>
-                    <a href="{% url 'earthquake_detail' %}">詳細</a>
-                </td>
+                <td>{{ place.prefecture }}</td>
+                <td>{{ place.city }}</td>
+                <td>震度{{ place.intensity_label }}</td>
+                <td>{% if place.enabled %}対象{% else %}対象外{% endif %}</td>
             </tr>
-
+            {% empty %}
             <tr>
-                <td>2026/12/06 10:30</td>
-                <td>長野県南部</td>
-                <td>震度3</td>
-                <td>北杜市・韮崎市</td>
-                <td>5名</td>
-                <td>
-                    <a href="{% url 'earthquake_detail' %}">詳細</a>
-                </td>
+                <td colspan="4">対象地域が登録されていません。</td>
             </tr>
-        </tbody>
-    </table>
-</div>
-
-<div class="card">
-    <h3>地域別の社員状況</h3>
-
-    <table>
-        <thead>
-            <tr>
-                <th>地域</th>
-                <th>対象社員数</th>
-                <th>回答済み</th>
-                <th>未回答</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            <tr>
-                <td>甲府市</td>
-                <td>8名</td>
-                <td>7名</td>
-                <td>1名</td>
-            </tr>
-
-            <tr>
-                <td>甲斐市</td>
-                <td>4名</td>
-                <td>3名</td>
-                <td>1名</td>
-            </tr>
+            {% endfor %}
         </tbody>
     </table>
 </div>

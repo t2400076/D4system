@@ -1,0 +1,3 @@
+# 地震のモック
+# Trueで、実データ、　Falseでmockデータを使用する
+Earthquake = False

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}手動発報登録 | 安否確認システム{% endblock %}
+
+{% block content %}
+<h2 class="page-title">手動発報登録</h2>
+
+<p class="page-description">
+    地震情報を入力して発報情報を登録します。
+</p>
+
+<div class="card">
+    {% if errors %}
+    <ul>
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label for="earthquake_place_time">発生日時</label><br>
+            <input type="datetime-local" id="earthquake_place_time"
+                   name="earthquake_place_time"
+                   value="{{ values.earthquake_place_time|default:'' }}" required>
+        </p>
+        <p>
+            <label for="earthquake_place">震源地</label><br>
+            <input type="text" id="earthquake_place" name="earthquake_place"
+                   value="{{ values.earthquake_place|default:'' }}" required>
+        </p>
+        <p>
+            <label for="earthquake_seismic_intensity">震度</label><br>
+            <input type="number" id="earthquake_seismic_intensity"
+                   name="earthquake_seismic_intensity" min="0" max="7" step="1"
+                   value="{{ values.earthquake_seismic_intensity|default:'' }}" required>
+        </p>
+        <button type="submit" class="btn btn-primary">登録</button>
+        <a href="{% url 'earthquake_list' %}" class="btn btn-secondary">戻る</a>
+    </form>
+</div>
+{% endblock %}
