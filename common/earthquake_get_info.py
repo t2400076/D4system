@@ -10,7 +10,7 @@ from urllib.error import URLError
 #対象地域のパス
 CONFIG_PATH = Path(__file__).resolve().parent / "earthquake_data" / "place.json"
 MOCK_CONFIG_PATH = Path(__file__).resolve().parent / "earthquake_data" / "config"
-MOCK_DATA_PATH = Path(__file__).resolve().parent / "earthquake_data" / "earthquake_moc.json"
+MOCK_DATA_PATH = Path(__file__).resolve().parent / "earthquake_data" / "earthquake_mock.json"
 logger = logging.getLogger(__name__)
 
 #地震確認の失敗(形式等)
@@ -83,7 +83,7 @@ def load_config():
         raise EarthquakeFetchError("地震情報の設定を読み込めませんでした。") from exc
 
 
-#configのmocの読み取りfalse
+# configのmock設定を読み取る
 def use_mock_data():
     try:
         for line in MOCK_CONFIG_PATH.read_text(encoding="utf-8").splitlines():
@@ -93,7 +93,7 @@ def use_mock_data():
         raise EarthquakeFetchError("地震モードの設定を読み込めませんでした。") from exc
     raise EarthquakeFetchError("Earthquake の設定が見つかりません。")
 
-#mocを読み取る
+# mockデータを読み取る
 def load_mock_data():
     try:
         with MOCK_DATA_PATH.open(encoding="utf-8") as file:
@@ -101,7 +101,7 @@ def load_mock_data():
     except (OSError, ValueError) as exc:
         raise EarthquakeFetchError("地震モックデータを読み込めませんでした。") from exc
 
-#mocの整形
+# mockデータを整形する
 def make_mock_earthquake(data):
     observation = data.get("Body", {}).get("Intensity", {}).get("Observation", {})
     maximum = observation.get("MaxInt")
