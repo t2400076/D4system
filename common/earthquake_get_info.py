@@ -8,7 +8,10 @@ from urllib.request import urlopen
 from urllib.error import URLError
 
 #対象地域のパス
-CONFIG_PATH = Path(__file__).resolve().parent / "place.json"
+CONFIG_PATH = Path(__file__).resolve().parent / "earthquake_data" / "place.json"
+MOCK_CONFIG_PATH = Path(__file__).resolve().parent / "earthquake_data" / "config"
+MOCK_DATA_PATH = Path(__file__).resolve().parent / "earthquake_data" / "earthquake_moc.json"
+logger = logging.getLogger(__name__)
 
 #地震確認の失敗(形式等)
 class EarthquakeFetchError(RuntimeError):
@@ -78,6 +81,39 @@ def load_config():
             return json.load(file)
     except (OSError, ValueError) as exc:
         raise EarthquakeFetchError("地震情報の設定を読み込めませんでした。") from exc
+
+
+#configのmocの読み取りfalse
+def use_mock_data():
+    try:
+        for line in MOCK_CONFIG_PATH.read_text(encoding="utf-8").splitlines():
+            if line.strip().startswith("Earthquake"):
+                return line.split("=", 1)[1].strip() == "False"
+    except (OSError, IndexError) as exc:
+        raise EarthquakeFetchError("地震モードの設定を読み込めませんでした。") from exc
+    raise EarthquakeFetchError("Earthquake の設定が見つかりません。")
+
+#mocを読み取る
+def load_mock_data():
+    try:
+        with MOCK_DATA_PATH.open(encoding="utf-8") as file:
+            return json.load(file)
+    except (OSError, ValueError) as exc:
+        raise EarthquakeFetchError("地震モックデータを読み込めませんでした。") from exc
+
+#mocの整形
+def make_mock_earthquake(data):
+    observation = data.get("Body", {}).get("Intensity", {}).get("Observation", {})
+    maximum = observation.get("MaxInt")
+    return {
+        "event_id": data.get("event_id", "earthquake-mock"),
+        "origin_time": data.get("origin_time"),
+        "hypocenter": data.get("hypocenter"),
+        "max_intensity": maximum,
+        "max_intensity_label": format_intensity(maximum),
+        "regions": [],
+        "source": "モックデータ",
+    }
 
 
 class Earthquake_list_info:
@@ -367,8 +403,11 @@ class Alert_info:
                 alerts.append(alert)
         return alerts
 
-
+##一覧についてこれを呼び出す
 def main_use():
+    if use_mock_data():
+        return [make_mock_earthquake(load_mock_data())]
+
     #設定ファイルの読み込み
     config = load_config()
     #クラスの定義
@@ -379,9 +418,15 @@ def main_use():
     return results
 
 
-
+##発報に関してこれを呼び出す
 #震度４以上を発報する
 def get_alert_info():
+    if use_mock_data():
+        earthquake = make_mock_earthquake(load_mock_data())
+        if is_intensity_at_least(earthquake["max_intensity"], 4):
+            return [earthquake]
+        return []
+
     fetcher = Earthquake_list_info(load_config())
     return fetcher.get_alert_info()
 
