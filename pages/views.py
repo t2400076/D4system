@@ -4,23 +4,317 @@ from django.utils.dateparse import parse_datetime
 
 from common.earthquake_get_info import EarthquakeFetchError, load_config, main_use
 from common.models import Alerm_info
+from datetime import timedelta
 
-# Create your views here.
+from django.shortcuts import render
+from django.utils import timezone
+
+from common.models import CustomUser, Alerm_info, safety
+from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login
+from django.contrib.auth.decorators import login_required
+from common.models import safety, Alerm_info
+from common.models import CustomUser
+from django.db.models import Q
+
+
 def placeholder(request, title):
-    return render(request, 'pages/placeholder.html', {
-        'page_title': title,
-    })
+    return render(request, 'pages/placeholder.html', {'page_title': title})
+
+@login_required(login_url='login')
 def safety_input(request):
+
+    if request.method == 'POST':
+
+        # 本人の安否
+        person_choices = {
+            'safe': 1,
+            'minor': 2,
+            'serious': 3,
+        }
+
+        # 家族の安否
+        family_choices = {
+            'safe': 1,
+            'partial': 2,
+            'all': 3,
+            'unknown': 4,
+        }
+
+        person_safety = person_choices.get(
+            request.POST.get('safety_status')
+        )
+
+        family_safety = family_choices.get(
+            request.POST.get('family_status')
+        )
+
+        # 現在地
+        location = request.POST.get('location')
+
+        location_choices = {
+            'home': '自宅',
+            'work': '勤務先',
+            'shelter': '避難所',
+        }
+
+        if location == 'other':
+            place = request.POST.get('municipality')
+        else:
+            place = location_choices.get(location)
+
+        # 入力内容の確認
+        if person_safety is None or family_safety is None or not place:
+            return render(request, 'pages/safety_input.html', {
+                'error': '入力内容を確認してください。',
+            })
+
+        # 最新の地震情報を取得
+        alert = Alerm_info.objects.order_by('-Alerm_id').first()
+
+        # 地震情報が存在しない場合
+        if alert is None:
+            return render(request, 'pages/safety_input.html', {
+                'error': '現在、地震情報が登録されていません。',
+            })
+
+        # 安否情報を保存（既存の回答があれば上書き）
+        safety.objects.update_or_create(
+            Alerm=alert,
+            user=request.user,
+            defaults={
+                'belong': request.user.belong,
+                'person_safety': person_safety,
+                'family_safety': family_safety,
+                'plase': place,
+                }
+                )
+
+        return render(request, 'pages/safety_input.html', {
+            'success': '安否情報を送信しました。',
+        })
+
     return render(request, 'pages/safety_input.html')
 
+
+def get_alerts_and_selected(request):
+    """直近14日間の発報一覧と選択発報を返す。"""
+    now = timezone.now()
+    alerts = Alerm_info.objects.filter(
+        earthquake_place_time__gte=now - timedelta(days=14),
+        earthquake_place_time__lte=now,
+    ).order_by('-earthquake_place_time', '-Alerm_id')
+    selected = alerts.first()
+    raw_id = request.GET.get('alert_id', '')
+    if raw_id.isascii() and raw_id.isdecimal():
+        candidate = alerts.filter(Alerm_id=int(raw_id)).first()
+        if candidate is not None:
+            selected = candidate
+    return alerts, selected
+
+
+def get_latest_answers(alert):
+    """発報に対する各ユーザーの最新回答を辞書で返す。"""
+    answers = {}
+    if alert is not None:
+        for answer in safety.objects.filter(Alerm=alert).order_by(
+            '-anser_time', '-anser_id'
+        ):
+            if answer.user_id not in answers:
+                answers[answer.user_id] = answer
+    return answers
+
+
 def safety_list(request):
-    return render(request, 'pages/safety_list.html')
+    alerts, latest_alert = get_alerts_and_selected(request)
+    users = CustomUser.objects.filter(is_active=True).order_by('id')
+    answers = get_latest_answers(latest_alert)
+
+    safeties = []
+    total_users = 0
+    answered_users = 0
+    unanswered_users = 0
+    if latest_alert:
+        for user in users:
+            total_users += 1
+            answer = answers.get(user.id)
+            if answer is None:
+                unanswered_users += 1
+                continue
+
+            answered_users += 1
+            
+            safeties.append({
+                'user': user,
+                'person_safety': answer.person_safety if answer else 0,
+                'family_safety': answer.family_safety if answer else 0,
+                'plase': answer.plase if answer else '-',
+                'anser_time': answer.anser_time if answer else None,
+                'answer': answer,
+            })
+
+    answer_rate = round(answered_users / total_users * 100, 1) if total_users else 0
+    keyword = request.GET.get('keyword', '').strip()
+    status = request.GET.get('status', '')
+
+    # 選択された所属を取得
+    department = request.GET.get('department', '')
+
+#    所属一覧をDBから取得
+    departments = (
+        CustomUser.objects
+        .filter(is_active=True)
+        .exclude(belong='')
+        .values_list('belong', flat=True)
+        .distinct()
+        .order_by('belong')
+    )
+
+    if keyword:
+        filtered = []
+        for item in safeties:
+            user = item['user']
+            name_match = any(
+                keyword.casefold() in text.casefold()
+                for text in (
+                    user.username, user.first_name, user.last_name,
+                    f'{user.last_name} {user.first_name}',
+                    f'{user.last_name}{user.first_name}',
+                )
+            )
+            number_match = (
+                keyword.isascii() and keyword.isdecimal()
+                and int(keyword) == user.id
+            )
+            if name_match or number_match:
+                filtered.append(item)
+        safeties = filtered
+
+    # 所属による絞り込み
+    if department:
+        safeties = [
+            item for item in safeties
+            if item['user'].belong == department
+        ]
+
+    if status == 'safe':
+        safeties = [item for item in safeties if item['person_safety'] == 1 and item['family_safety'] == 1]
+    elif status == 'injured':
+        safeties = [item for item in safeties if item['person_safety'] in (2, 3) or item['family_safety'] in (2, 3)]
+    elif status == 'unknown':
+        safeties = [item for item in safeties if item['answer'] is not None and item['person_safety'] == 0]
+
+    return render(request, 'pages/safety_list.html', {
+        'safeties': safeties,
+        'keyword': keyword,
+        'status': status,
+        'total_users': total_users,
+        'answered_users': answered_users,
+        'unanswered_users': unanswered_users,
+        'answer_rate': answer_rate,
+        'latest_alert': latest_alert,
+        'alerts': alerts,
+        'selected_alert_id': latest_alert.Alerm_id if latest_alert else None,
+        'departments': departments,
+        'selected_department': department,
+    })
+
 
 def safety_detail(request):
     return render(request, 'pages/safety_detail.html')
 
+
 def safety_unanswered(request):
-    return render(request, 'pages/safety_unanswered.html')
+    alerts, selected_alert = get_alerts_and_selected(request)
+    keyword = request.GET.get('keyword', '').strip()
+    users = list(CustomUser.objects.filter(is_active=True).order_by('id')) if selected_alert else []
+    answers = get_latest_answers(selected_alert)
+    selected_users = request.POST.getlist('selected_users')
+
+    # 選択された所属を取得
+    department = request.GET.get('department', '')
+
+    # DBに登録されている所属一覧を取得
+    departments = (
+        CustomUser.objects
+        .filter(is_active=True)
+        .exclude(belong='')
+        .values_list('belong', flat=True)
+        .distinct()
+        .order_by('belong')
+    )
+
+
+    # 「未回答」は選択した発報への回答レコードがないユーザー
+    unanswered_users = [user for user in users if user.id not in answers]
+    total_users = len(users)
+    unanswered_count = len(unanswered_users)
+    # 回答率は回答レコードが存在する人数を基準とする
+    answered_count = total_users - unanswered_count
+    answer_rate = round(answered_count / total_users * 100, 1) if total_users else 0
+
+    # 検索は表示行だけに適用。集計値は全対象社員が基準
+    if keyword:
+        filtered = []
+        for user in unanswered_users:
+            name_match = any(
+                keyword.casefold() in text.casefold()
+                for text in (
+                    user.username, user.first_name, user.last_name,
+                    f'{user.last_name} {user.first_name}',
+                    f'{user.last_name}{user.first_name}',
+                )
+            )
+            number_match = (
+                keyword.isascii() and keyword.isdecimal()
+                and int(keyword) == user.id
+            )
+            if name_match or number_match:
+                filtered.append(user)
+        unanswered_users = filtered
+
+    # 所属による絞り込み
+    if department:
+        unanswered_users = [
+            user for user in unanswered_users
+            if user.belong == department
+        ]
+
+    if request.method == 'POST':
+        
+        selected_ids = request.POST.getlist('selected_users')
+
+        valid_ids = [
+            int(user_id)
+            for user_id in selected_ids
+            if user_id.isascii() and user_id.isdecimal()
+        ]
+
+        selected_employees = CustomUser.objects.filter(
+            id__in=valid_ids,
+            is_active=True
+        )
+
+        # 未回答者だけを通知対象にする
+        selected_employees = [
+            user for user in selected_employees
+            if user.id not in answers
+        ]
+
+    return render(request, 'pages/safety_unanswered.html', {
+        'alerts': alerts,
+        'selected_alert': selected_alert,
+        'selected_alert_id': selected_alert.Alerm_id if selected_alert else None,
+        'keyword': keyword,
+        'unanswered_users': unanswered_users,
+        'total_users': total_users,
+        'unanswered_count': unanswered_count,
+        'answered_count': answered_count,
+        'answer_rate': answer_rate,
+        'departments': departments,
+        'selected_department': department,
+    })
+
 
 def earthquake_list(request):
     # リクエストごとにplace.jsonを読み直す
@@ -86,14 +380,81 @@ def earthquake_register(request):
 
     return render(request, 'pages/earthquake_register.html', {'errors': errors,'values': values,})
 
+def earthquake_detail(request):
+    return render(request, 'pages/earthquake_detail.html')
+
+
 def employee_list(request):
-    return render(request, 'pages/employee_list.html')
+    keyword = request.GET.get('keyword', '')
+    department = request.GET.get('department', '')
+
+    employees = CustomUser.objects.all()
+
+    # 社員番号・氏名で検索
+    if keyword:
+        employees = employees.filter(
+            Q(username__icontains=keyword) |
+            Q(first_name__icontains=keyword) |
+            Q(last_name__icontains=keyword)
+        )
+
+    # 所属で検索
+    if department:
+        employees = employees.filter(belong=department)
+
+    # DBに登録されている所属を取得
+    departments = (
+        CustomUser.objects
+        .exclude(belong='')
+        .values_list('belong', flat=True)
+        .distinct()
+    )
+
+    return render(request, 'pages/employee_list.html', {
+        'employees': employees,
+        'keyword': keyword,
+        'selected_department': department,
+        'departments': departments,
+    })
+
 
 def employee_detail(request):
-    return render(request, 'pages/employee_detail.html')
+    employee_id = request.GET.get('id')
+
+    employee = CustomUser.objects.filter(id=employee_id).first()
+
+    if employee is None:
+        return render(request, 'pages/employee_detail.html', {
+            'error': '社員情報が見つかりません。',
+        })
+
+    return render(request, 'pages/employee_detail.html', {
+        'employee': employee,
+    })
+
 
 def notification_settings(request):
     return render(request, 'pages/notification_settings.html')
 
+
 def login_page(request):
+    return render(request, 'pages/login.html')
+    if request.method == 'POST':
+        employee_id = request.POST.get('employee_id')
+        password = request.POST.get('password')
+
+        user = authenticate(
+            request,
+            username=employee_id,
+            password=password
+        )
+
+        if user is not None:
+            login(request, user)
+            return redirect('home')
+
+        return render(request, 'pages/login.html', {
+            'error': '社員番号またはパスワードが間違っています。'
+        })
+
     return render(request, 'pages/login.html')

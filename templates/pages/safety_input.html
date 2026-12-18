@@ -6,6 +6,13 @@
 {% block content %}
 
 <h2 class="page-title">安否情報入力</h2>
+{% if error %}
+<p class="error-message">{{ error }}</p>
+{% endif %}
+
+{% if success %}
+<p class="success-message">{{ success }}</p>
+{% endif %}
 
 <p class="page-description">
     現在のあなたと家族の安否状況を入力してください。
@@ -16,13 +23,7 @@
 
     <!-- 名前・本人の安否・家族の安否 -->
     <div class="card">
-        <h3>お名前</h3>
-        <input
-            type="text"
-            name="name"
-            placeholder="例：山田太郎"
-            required
-        >
+        
 
         <h3>本人の安否</h3>
         <label>
