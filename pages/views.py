@@ -15,10 +15,6 @@ from django.db.models import Q
 def placeholder(request, title):
     return render(request, 'pages/placeholder.html', {'page_title': title})
 
-
-    return render(request, 'pages/placeholder.html', {
-        'page_title': title,
-    })
 @login_required(login_url='login')
 def safety_input(request):
 
