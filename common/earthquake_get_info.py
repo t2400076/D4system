@@ -10,7 +10,9 @@ from urllib.error import URLError
 #対象地域のパス
 CONFIG_PATH = Path(__file__).resolve().parent / "place.json"
 
-
+#地震確認の失敗(形式等)
+class EarthquakeFetchError(RuntimeError):
+    pass
 
 INTENSITY_MAP = {
     "5-": "5弱",
@@ -38,6 +40,37 @@ def format_intensity(value):
 
     return INTENSITY_MAP.get(value, value)
 
+
+def intensity_value(value):
+    """震度を比較用の数値に変換する。判定できない値はNoneを返す。"""
+    values = {
+        "1": 1.0,
+        "2": 2.0,
+        "3": 3.0,
+        "4": 4.0,
+        "5-": 5.0,
+        "5+": 5.0,
+        "6-": 6.0,
+        "6+": 6.0,
+        "7": 7.0,
+    }
+    #値が空欄
+    if value is None or value == "":
+        return None
+    value = str(value)
+    if value in values:
+        return values[value]
+    #変換して返す
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+#地震の大きさが少なくとも4以上
+def is_intensity_at_least(value, minimum=4):
+    current = intensity_value(value)
+    return current is not None and current >= minimum
+
 #地震を設定しているファイルを読み込む
 def load_config():
     try:
@@ -60,6 +93,7 @@ class Earthquake_list_info:
         self.timeout = api["timeout"]
         self.max_records = api["max_records"]
         self.request_interval = api["request_interval"]
+        self.alert_min_intensity = config.get("alert_min_intensity", 4)
 
         #対象地域のリストの初期化
         self.regions ={}
@@ -154,6 +188,7 @@ class Earthquake_list_info:
 
         # 地震イベントIDを取得
         event_id = earthquake.get("eid")
+        maximum = earthquake.get("maxi") or matched_region.get("intensity")
 
         #地震情報を辞書形式にまとめる
         return {
@@ -163,9 +198,9 @@ class Earthquake_list_info:
             "hypocenter": earthquake.get("anm"),
             "magnitude": earthquake.get("mag"),
             "coordinate": earthquake.get("cod"),
-            "max_intensity": earthquake.get("maxi"),
+            "max_intensity": maximum,
             "max_intensity_label": format_intensity(
-                earthquake.get("maxi")
+                maximum
             ),
             "regions": [matched_region],
             "source": "気象庁"
@@ -183,6 +218,15 @@ class Earthquake_list_info:
             if earthquake_data is not None:
                 results.append(earthquake_data)
         return results
+
+#対象地域が４以上であることを確認する
+    def is_alert_target(self, earthquake_data):
+        return any(
+            is_intensity_at_least(
+                region.get("intensity"), self.alert_min_intensity
+            )
+            for region in earthquake_data.get("regions", [])
+        )
 
     # 地震関係のjsonをwebから一括で取得する
     def get_json(self, filename):
@@ -289,7 +333,42 @@ class Earthquake_list_info:
             raise EarthquakeFetchError("地震の詳細情報を取得できませんでした。")
         return results
 
-def main_use()
+    #震度４以上を返す
+    def get_alert_info(self):
+        return Alert_info(self).search()
+
+
+#発報に必要な情報のみを取り出す
+class Alert_info:
+    # 	地震情報の検索や発報判定を行う
+    def __init__(self, earthquake_list_info):
+        self.earthquake_list_info = earthquake_list_info
+
+    def create(self, earthquake_data):
+        #発報対象であるか
+        if not self.earthquake_list_info.is_alert_target(earthquake_data):
+            return None
+
+        return {
+            "event_id": earthquake_data.get("event_id"),
+            "origin_time": earthquake_data.get("origin_time"),
+            "hypocenter": earthquake_data.get("hypocenter"),
+            "max_intensity": earthquake_data.get("max_intensity"),
+            "max_intensity_label": earthquake_data.get("max_intensity_label"),
+            "regions": earthquake_data.get("regions", []),
+            "source": earthquake_data.get("source", "気象庁"),
+        }
+    # 取得した複数の地震情報から発報対象となる地震だけを取り出
+    def search(self):
+        alerts = []
+        for earthquake_data in self.earthquake_list_info.search():
+            alert = self.create(earthquake_data)
+            if alert is not None:
+                alerts.append(alert)
+        return alerts
+
+
+def main_use():
     #設定ファイルの読み込み
     config = load_config()
     #クラスの定義
@@ -297,10 +376,14 @@ def main_use()
     # 地震情報を取得し、対象地域ごとの観測情報をまとめる。
     results = fetcher.search()
     #地震情報の一覧を返す
-    result results
+    return results
 
 
-class Alert_info():
-    
+
+#震度４以上を発報する
+def get_alert_info():
+    fetcher = Earthquake_list_info(load_config())
+    return fetcher.get_alert_info()
+
 
 

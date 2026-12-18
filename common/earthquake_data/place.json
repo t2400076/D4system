@@ -6,6 +6,7 @@
         "max_records": 50,
         "request_interval": 1
     },
+    "alert_min_intensity": 4,
     "regions": [
         {
             "id": "kofu",
