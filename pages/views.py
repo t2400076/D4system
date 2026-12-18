@@ -1,3 +1,9 @@
+from datetime import timedelta
+
+from django.shortcuts import render
+from django.utils import timezone
+
+from common.models import CustomUser, Alerm_info, safety
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
@@ -6,8 +12,10 @@ from common.models import CustomUser
 from django.db.models import Q
 
 
-# Create your views here.
 def placeholder(request, title):
+    return render(request, 'pages/placeholder.html', {'page_title': title})
+
+
     return render(request, 'pages/placeholder.html', {
         'page_title': title,
     })
@@ -86,20 +94,165 @@ def safety_input(request):
 
     return render(request, 'pages/safety_input.html')
 
+
+def get_alerts_and_selected(request):
+    """直近14日間の発報一覧と選択発報を返す。"""
+    now = timezone.now()
+    alerts = Alerm_info.objects.filter(
+        earthquake_place_time__gte=now - timedelta(days=14),
+        earthquake_place_time__lte=now,
+    ).order_by('-earthquake_place_time', '-Alerm_id')
+    selected = alerts.first()
+    raw_id = request.GET.get('alert_id', '')
+    if raw_id.isascii() and raw_id.isdecimal():
+        candidate = alerts.filter(Alerm_id=int(raw_id)).first()
+        if candidate is not None:
+            selected = candidate
+    return alerts, selected
+
+
+def get_latest_answers(alert):
+    """発報に対する各ユーザーの最新回答を辞書で返す。"""
+    answers = {}
+    if alert is not None:
+        for answer in safety.objects.filter(Alerm=alert).order_by(
+            '-anser_time', '-anser_id'
+        ):
+            if answer.user_id not in answers:
+                answers[answer.user_id] = answer
+    return answers
+
+
 def safety_list(request):
-    return render(request, 'pages/safety_list.html')
+    alerts, latest_alert = get_alerts_and_selected(request)
+    users = CustomUser.objects.filter(is_active=True).order_by('id')
+    answers = get_latest_answers(latest_alert)
+
+    safeties = []
+    total_users = 0
+    answered_users = 0
+    unanswered_users = 0
+    if latest_alert:
+        for user in users:
+            total_users += 1
+            answer = answers.get(user.id)
+            if answer and answer.person_safety != 0:
+                answered_users += 1
+            else:
+                unanswered_users += 1
+            safeties.append({
+                'user': user,
+                'person_safety': answer.person_safety if answer else 0,
+                'family_safety': answer.family_safety if answer else 0,
+                'plase': answer.plase if answer else '-',
+                'anser_time': answer.anser_time if answer else None,
+                'answer': answer,
+            })
+
+    answer_rate = round(answered_users / total_users * 100, 1) if total_users else 0
+    keyword = request.GET.get('keyword', '').strip()
+    status = request.GET.get('status', '')
+    if keyword:
+        filtered = []
+        for item in safeties:
+            user = item['user']
+            name_match = any(
+                keyword.casefold() in text.casefold()
+                for text in (
+                    user.username, user.first_name, user.last_name,
+                    f'{user.last_name} {user.first_name}',
+                    f'{user.last_name}{user.first_name}',
+                )
+            )
+            number_match = (
+                keyword.isascii() and keyword.isdecimal()
+                and int(keyword) == user.id
+            )
+            if name_match or number_match:
+                filtered.append(item)
+        safeties = filtered
+
+    if status == 'safe':
+        safeties = [item for item in safeties if item['person_safety'] == 1 and item['family_safety'] == 1]
+    elif status == 'injured':
+        safeties = [item for item in safeties if item['person_safety'] in (2, 3) or item['family_safety'] in (2, 3)]
+    elif status == 'unknown':
+        safeties = [item for item in safeties if item['answer'] is not None and item['person_safety'] == 0]
+    elif status == 'unanswered':
+        safeties = [item for item in safeties if item['answer'] is None]
+
+    return render(request, 'pages/safety_list.html', {
+        'safeties': safeties,
+        'keyword': keyword,
+        'status': status,
+        'total_users': total_users,
+        'answered_users': answered_users,
+        'unanswered_users': unanswered_users,
+        'answer_rate': answer_rate,
+        'latest_alert': latest_alert,
+        'alerts': alerts,
+        'selected_alert_id': latest_alert.Alerm_id if latest_alert else None,
+    })
+
 
 def safety_detail(request):
     return render(request, 'pages/safety_detail.html')
 
+
 def safety_unanswered(request):
-    return render(request, 'pages/safety_unanswered.html')
+    alerts, selected_alert = get_alerts_and_selected(request)
+    keyword = request.GET.get('keyword', '').strip()
+    users = list(CustomUser.objects.filter(is_active=True).order_by('id')) if selected_alert else []
+    answers = get_latest_answers(selected_alert)
+
+    # 「未回答」は選択した発報への回答レコードがないユーザー
+    unanswered_users = [user for user in users if user.id not in answers]
+    total_users = len(users)
+    unanswered_count = len(unanswered_users)
+    # 回答率は回答レコードが存在する人数を基準とする
+    answered_count = total_users - unanswered_count
+    answer_rate = round(answered_count / total_users * 100, 1) if total_users else 0
+
+    # 検索は表示行だけに適用。集計値は全対象社員が基準
+    if keyword:
+        filtered = []
+        for user in unanswered_users:
+            name_match = any(
+                keyword.casefold() in text.casefold()
+                for text in (
+                    user.username, user.first_name, user.last_name,
+                    f'{user.last_name} {user.first_name}',
+                    f'{user.last_name}{user.first_name}',
+                )
+            )
+            number_match = (
+                keyword.isascii() and keyword.isdecimal()
+                and int(keyword) == user.id
+            )
+            if name_match or number_match:
+                filtered.append(user)
+        unanswered_users = filtered
+
+    return render(request, 'pages/safety_unanswered.html', {
+        'alerts': alerts,
+        'selected_alert': selected_alert,
+        'selected_alert_id': selected_alert.Alerm_id if selected_alert else None,
+        'keyword': keyword,
+        'unanswered_users': unanswered_users,
+        'total_users': total_users,
+        'unanswered_count': unanswered_count,
+        'answered_count': answered_count,
+        'answer_rate': answer_rate,
+    })
+
 
 def earthquake_list(request):
     return render(request, 'pages/earthquake_list.html')
 
+
 def earthquake_detail(request):
     return render(request, 'pages/earthquake_detail.html')
+
 
 def employee_list(request):
     keyword = request.GET.get('keyword', '')
@@ -134,6 +287,7 @@ def employee_list(request):
         'departments': departments,
     })
 
+
 def employee_detail(request):
     employee_id = request.GET.get('id')
 
@@ -148,8 +302,10 @@ def employee_detail(request):
         'employee': employee,
     })
 
+
 def notification_settings(request):
     return render(request, 'pages/notification_settings.html')
+
 
 def login_page(request):
     if request.method == 'POST':
