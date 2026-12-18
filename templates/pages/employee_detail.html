@@ -16,23 +16,23 @@
     <table>
         <tr>
             <th>社員番号</th>
-            <td>0001</td>
+            <td>{{ employee.username }}</td>
         </tr>
         <tr>
             <th>氏名</th>
-            <td>山田 太郎</td>
+            <td>{{ employee.last_name }} {{ employee.first_name }}</td>
         </tr>
         <tr>
             <th>氏名（フリガナ）</th>
-            <td>ヤマダ タロウ</td>
+            <td>未登録</td>
         </tr>
         <tr>
             <th>所属</th>
-            <td>総務部</td>
+            <td>{{ employee.belong }}</td>
         </tr>
         <tr>
             <th>役職</th>
-            <td>一般社員</td>
+            <td>未登録</td>
         </tr>
     </table>
 </div>
@@ -43,15 +43,15 @@
     <table>
         <tr>
             <th>電話番号</th>
-            <td>090-0000-0001</td>
+            <td>{{ employee.phone_number }}</td>
         </tr>
         <tr>
             <th>メールアドレス</th>
-            <td>yamada@example.com</td>
+            <td>{{ employee.email }}</td>
         </tr>
         <tr>
             <th>住所</th>
-            <td>山梨県甲府市○○町</td>
+            <td>{{ employee.address }}</td>
         </tr>
     </table>
 </div>
