@@ -105,13 +105,26 @@ def load_mock_data():
 def make_mock_earthquake(data):
     observation = data.get("Body", {}).get("Intensity", {}).get("Observation", {})
     maximum = observation.get("MaxInt")
+    regions = []
+    for prefecture in to_list(observation.get("Pref")):
+        for area in to_list(prefecture.get("Area")):
+            for city in to_list(area.get("City")):
+                intensity = city.get("MaxInt")
+                regions.append({
+                    "prefecture": prefecture.get("Name"),
+                    "area": area.get("Name"),
+                    "city": city.get("Name"),
+                    "intensity": intensity,
+                    "intensity_label": format_intensity(intensity),
+                })
+
     return {
         "event_id": data.get("event_id", "earthquake-mock"),
         "origin_time": data.get("origin_time"),
         "hypocenter": data.get("hypocenter"),
         "max_intensity": maximum,
         "max_intensity_label": format_intensity(maximum),
-        "regions": [],
+        "regions": regions,
         "source": "モックデータ",
     }
 
