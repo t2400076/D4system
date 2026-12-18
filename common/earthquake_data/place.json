@@ -1,0 +1,23 @@
+
+{
+    "api": {
+        "base_url": "https://www.jma.go.jp/bosai/quake/data/",
+        "timeout": 10,
+        "max_records": 50,
+        "request_interval": 1
+    },
+    "regions": [
+        {
+            "id": "kofu",
+            "prefecture": "山梨県",
+            "city": "甲府市",
+            "enabled": true
+        },
+        {
+            "id": "yamanashi",
+            "prefecture": "山梨県",
+            "city": "山梨市",
+            "enabled": true
+        }
+    ]
+}
