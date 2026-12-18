@@ -1,17 +1,13 @@
 {% extends 'base.html' %}
+
 {% block title %}安否状況確認 | 安否確認システム{% endblock %}
+
 {% block content %}
 <div class="safety-page">
     <h2 class="page-title">安否状況確認</h2>
     <p class="page-description">直近2週間の発報情報から社員の安否状況を確認できます。</p>
 
-    {% if not latest_alert %}
-    <div class="card">
-        <p>直近2週間の発報情報がありません。現在、確認対象の安否情報はありません。</p>
-    </div>
-    {% endif %}
-
-    <!-- 発報選択・検索・絞り込み -->
+    <!-- 発報情報・検索・絞り込み -->
     <div class="card safety-search">
         <h3>検索・絞り込み</h3>
         <form class="safety-search-form" method="GET" action="{% url 'safety_list' %}">
@@ -20,8 +16,7 @@
                 <select id="alert-select" name="alert_id">
                     {% for alert in alerts %}
                     <option value="{{ alert.Alerm_id }}" {% if alert.Alerm_id == selected_alert_id %}selected{% endif %}>
-                        {{ alert.earthquake_place_time|date:"Y/m/d H:i" }}
-                        {{ alert.earthquake_place }}
+                        {{ alert.earthquake_place_time|date:"Y/m/d H:i" }} {{ alert.earthquake_place }}
                         震度{{ alert.earthquake_seismic_intensity|floatformat:"-1" }}
                     </option>
                     {% empty %}
@@ -29,27 +24,48 @@
                     {% endfor %}
                 </select>
             </div>
+
             <div class="search-item">
                 <label for="employee-search">社員名・社員番号</label>
                 <input id="employee-search" type="text" name="keyword"
                        value="{{ keyword|default:'' }}" placeholder="社員名・社員番号を入力">
             </div>
+
+            <!-- 所属による絞り込み -->
+            <div class="search-item">
+                <label for="department">所属</label>
+                <select id="department" name="department">
+                    <option value="">すべて</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>
+                        {{ dept }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
             <div class="search-item">
                 <label for="safety-status">安否状況</label>
                 <select id="safety-status" name="status">
-                    <option value="" {% if not status %}selected{% endif %}>すべて</option>
+                    <option value="">すべて</option>
                     <option value="safe" {% if status == 'safe' %}selected{% endif %}>無事</option>
                     <option value="injured" {% if status == 'injured' %}selected{% endif %}>負傷</option>
                     <option value="unknown" {% if status == 'unknown' %}selected{% endif %}>確認中・その他</option>
-                    <option value="unanswered" {% if status == 'unanswered' %}selected{% endif %}>未回答</option>
                 </select>
             </div>
+
             <div class="search-buttons">
                 <button type="submit" class="btn btn-primary">検索</button>
                 <a href="{% url 'safety_list' %}" class="btn btn-secondary">クリア</a>
             </div>
         </form>
     </div>
+
+    {% if not latest_alert %}
+    <div class="card">
+        <p>直近2週間の発報情報がありません。現在、確認対象の安否情報はありません。</p>
+    </div>
+    {% endif %}
 
     <!-- 安否状況一覧 -->
     <div class="card safety-table-card">
@@ -62,7 +78,7 @@
         <div class="safety-count">
             <p>対象社員数：{{ total_users }}名</p>
             <p>回答済み：{{ answered_users }}名</p>
-            <p>未回答・確認中：{{ unanswered_users }}名</p>
+            <p>未回答：{{ unanswered_users }}名</p>
             <p>回答率：{{ answer_rate }}%</p>
         </div>
         {% else %}
@@ -84,7 +100,7 @@
                 </thead>
                 <tbody>
                     {% for item in safeties %}
-                    <tr {% if item.person_safety == 2 or item.person_safety == 3 or item.family_safety == 2 or item.family_safety == 3 %}class="safety-row-danger"{% elif item.person_safety == 0 %}class="safety-row-unanswered"{% endif %}>
+                    <tr {% if item.person_safety == 2 or item.person_safety == 3 or item.family_safety == 2 or item.family_safety == 3 %}class="safety-row-danger"{% endif %}>
                         <td>{{ item.user.id|stringformat:"04d" }}</td>
                         <td>{{ item.user.last_name }} {{ item.user.first_name }}</td>
                         <td>
@@ -94,10 +110,8 @@
                             <span class="status-label status-injured">軽傷</span>
                             {% elif item.person_safety == 3 %}
                             <span class="status-label status-injured">重症</span>
-                            {% elif item.answer %}
-                            <span class="status-label status-unanswered">確認中</span>
                             {% else %}
-                            <span class="status-label status-unanswered">未回答</span>
+                            <span class="status-label status-unanswered">確認中</span>
                             {% endif %}
                         </td>
                         <td>
@@ -121,23 +135,17 @@
                             -
                             {% endif %}
                         </td>
-                        <td>
-                            {% if item.answer %}
-                            <a href="{% url 'safety_detail' %}">詳細</a>
-                            {% else %}
-                            -
-                            {% endif %}
-                        </td>
+                        <td><a href="{% url 'safety_detail' %}">詳細</a></td>
                     </tr>
                     {% empty %}
                     <tr>
                         <td colspan="7">
                             {% if not latest_alert %}
                             直近2週間の発報情報がありません。
-                            {% elif keyword or status %}
+                            {% elif keyword or status or selected_department %}
                             検索条件に一致する社員が見つかりませんでした。
                             {% else %}
-                            対象となる社員が登録されていません。
+                            回答済みの社員がいません。
                             {% endif %}
                         </td>
                     </tr>
