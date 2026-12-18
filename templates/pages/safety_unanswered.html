@@ -1,11 +1,13 @@
 {% extends 'base.html' %}
 {% block title %}未回答者一覧 | 安否確認システム{% endblock %}
+
 {% block content %}
 <h2 class="page-title">未回答者一覧</h2>
 <p class="page-description">選択した発報に回答していない社員を確認できます。</p>
 
+<!-- 発報・社員・所属検索 -->
 <div class="card safety-search">
-    <h3>発報情報・社員検索</h3>
+    <h3>検索・絞り込み</h3>
     <form class="safety-search-form" method="GET" action="{% url 'safety_unanswered' %}">
         <div class="search-item">
             <label for="alert-select">発報情報（直近2週間）</label>
@@ -24,6 +26,15 @@
             <input id="employee-search" type="text" name="keyword"
                    value="{{ keyword|default:'' }}" placeholder="社員名・社員番号を入力">
         </div>
+        <div class="search-item">
+            <label for="department">所属</label>
+            <select id="department" name="department">
+                <option value="">すべて</option>
+                {% for dept in departments %}
+                <option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
         <div class="search-buttons">
             <button type="submit" class="btn btn-primary">検索</button>
             <a href="{% url 'safety_unanswered' %}" class="btn btn-secondary">クリア</a>
@@ -33,7 +44,7 @@
 
 {% if selected_alert %}
 <div class="card">
-    <h3>未回答状況</h3>
+    <h3>回答状況</h3>
     <p>対象発報：{{ selected_alert.earthquake_place_time|date:"Y/m/d H:i" }} / {{ selected_alert.earthquake_place }}</p>
     <p>未回答者数：{{ unanswered_count }}名</p>
     <p>対象社員数：{{ total_users }}名</p>
@@ -41,50 +52,63 @@
     <p>回答率：{{ answer_rate }}%</p>
 </div>
 
-<div class="card">
-    <h3>未回答者</h3>
-    <div class="table-scroll">
-        <table class="safety-table">
-            <thead>
-                <tr>
-                    <th>社員番号</th>
-                    <th>氏名</th>
-                    <th>所属</th>
-                    <th>連絡先</th>
-                    <th>回答状況</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for user in unanswered_users %}
-                <tr class="safety-row-unanswered">
-                    <td>{{ user.id|stringformat:"04d" }}</td>
-                    <td>{{ user.last_name }} {{ user.first_name }}</td>
-                    <td>{{ user.belong|default:"未登録" }}</td>
-                    <td>{{ user.phone_number|default:"未登録" }}</td>
-                    <td><span class="status-label status-unanswered">未回答</span></td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="5">
-                        {% if keyword %}
-                        検索条件に一致する未回答者はいません。
-                        {% else %}
-                        未回答者はいません。
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<!-- 表示中の未回答者を選択。通知送信処理は未実装 -->
+<form id="notification-selection-form" method="POST" action="{% url 'safety_unanswered' %}">
+    {% csrf_token %}
+    <input type="hidden" name="alert_id" value="{{ selected_alert_id }}">
+    <div class="card">
+        <h3>未回答者</h3>
+        <div class="table-scroll">
+            <table class="safety-table">
+                <thead>
+                    <tr>
+                        <th>
+                            <label for="select-all">
+                                <input type="checkbox" id="select-all" aria-label="表示中の未回答者をすべて選択">
+                                すべて
+                            </label>
+                        </th>
+                        <th>社員番号</th>
+                        <th>氏名</th>
+                        <th>所属</th>
+                        <th>回答状況</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in unanswered_users %}
+                    <tr class="safety-row-unanswered">
+                        <td>
+                            <input type="checkbox" name="selected_users" value="{{ user.id }}"
+                                   class="user-checkbox" aria-label="{{ user.last_name }} {{ user.first_name }}を選択">
+                        </td>
+                        <td>{{ user.id|stringformat:"04d" }}</td>
+                        <td>{{ user.last_name }} {{ user.first_name }}</td>
+                        <td>{{ user.belong|default:"未登録" }}</td>
+                        <td><span class="status-label status-unanswered">未回答</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            {% if keyword or selected_department %}
+                            検索条件に一致する未回答者はいません。
+                            {% else %}
+                            未回答者はいません。
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
-
-<div class="card">
-    <h3>未回答者への対応</h3>
-    <p>未回答者には電話などで直接状況を確認してください。</p>
-    <p>※通知送信機能は未実装です。ここからメールは送信されません。</p>
-    <button type="button" class="btn btn-primary" disabled>未回答者に通知（準備中）</button>
-</div>
+    <div class="card">
+        <h3>未回答者への対応</h3>
+        <p>未回答者には電話などで直接状況を確認してください。</p>
+        <p id="selection-count" aria-live="polite">選択人数：0名</p>
+        <p>※通知送信機能は未実装です。選択操作だけではメールは送信されません。</p>
+        <button type="button" class="btn btn-primary" disabled>選択した社員に通知（準備中）</button>
+    </div>
+</form>
 {% else %}
 <div class="card">
     <p>直近2週間の発報情報がありません。未回答者は判定できません。</p>
@@ -92,4 +116,35 @@
 {% endif %}
 
 <a href="{% url 'safety_list' %}" class="btn btn-secondary">安否情報一覧に戻る</a>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('notification-selection-form');
+    if (!form) return;
+    const selectAll = form.querySelector('#select-all');
+    const checkboxes = Array.from(form.querySelectorAll('.user-checkbox'));
+    const count = form.querySelector('#selection-count');
+
+    if (!selectAll || checkboxes.length === 0) {
+        if (selectAll) selectAll.disabled = true;
+        return;
+    }
+
+    function updateSelection() {
+        const selectedCount = checkboxes.filter(box => box.checked).length;
+        selectAll.checked = selectedCount === checkboxes.length;
+        selectAll.indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
+        if (count) count.textContent = '選択人数：' + selectedCount + '名';
+    }
+
+    selectAll.addEventListener('change', function () {
+        checkboxes.forEach(box => { box.checked = selectAll.checked; });
+        updateSelection();
+    });
+    checkboxes.forEach(box => box.addEventListener('change', updateSelection));
+    updateSelection();
+});
+</script>
 {% endblock %}

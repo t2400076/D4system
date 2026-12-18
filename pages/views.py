@@ -132,10 +132,12 @@ def safety_list(request):
         for user in users:
             total_users += 1
             answer = answers.get(user.id)
-            if answer and answer.person_safety != 0:
-                answered_users += 1
-            else:
+            if answer is None:
                 unanswered_users += 1
+                continue
+
+            answered_users += 1
+            
             safeties.append({
                 'user': user,
                 'person_safety': answer.person_safety if answer else 0,
@@ -148,6 +150,20 @@ def safety_list(request):
     answer_rate = round(answered_users / total_users * 100, 1) if total_users else 0
     keyword = request.GET.get('keyword', '').strip()
     status = request.GET.get('status', '')
+
+    # 選択された所属を取得
+    department = request.GET.get('department', '')
+
+#    所属一覧をDBから取得
+    departments = (
+        CustomUser.objects
+        .filter(is_active=True)
+        .exclude(belong='')
+        .values_list('belong', flat=True)
+        .distinct()
+        .order_by('belong')
+    )
+
     if keyword:
         filtered = []
         for item in safeties:
@@ -168,14 +184,19 @@ def safety_list(request):
                 filtered.append(item)
         safeties = filtered
 
+    # 所属による絞り込み
+    if department:
+        safeties = [
+            item for item in safeties
+            if item['user'].belong == department
+        ]
+
     if status == 'safe':
         safeties = [item for item in safeties if item['person_safety'] == 1 and item['family_safety'] == 1]
     elif status == 'injured':
         safeties = [item for item in safeties if item['person_safety'] in (2, 3) or item['family_safety'] in (2, 3)]
     elif status == 'unknown':
         safeties = [item for item in safeties if item['answer'] is not None and item['person_safety'] == 0]
-    elif status == 'unanswered':
-        safeties = [item for item in safeties if item['answer'] is None]
 
     return render(request, 'pages/safety_list.html', {
         'safeties': safeties,
@@ -188,6 +209,8 @@ def safety_list(request):
         'latest_alert': latest_alert,
         'alerts': alerts,
         'selected_alert_id': latest_alert.Alerm_id if latest_alert else None,
+        'departments': departments,
+        'selected_department': department,
     })
 
 
@@ -200,6 +223,21 @@ def safety_unanswered(request):
     keyword = request.GET.get('keyword', '').strip()
     users = list(CustomUser.objects.filter(is_active=True).order_by('id')) if selected_alert else []
     answers = get_latest_answers(selected_alert)
+    selected_users = request.POST.getlist('selected_users')
+
+    # 選択された所属を取得
+    department = request.GET.get('department', '')
+
+    # DBに登録されている所属一覧を取得
+    departments = (
+        CustomUser.objects
+        .filter(is_active=True)
+        .exclude(belong='')
+        .values_list('belong', flat=True)
+        .distinct()
+        .order_by('belong')
+    )
+
 
     # 「未回答」は選択した発報への回答レコードがないユーザー
     unanswered_users = [user for user in users if user.id not in answers]
@@ -229,6 +267,34 @@ def safety_unanswered(request):
                 filtered.append(user)
         unanswered_users = filtered
 
+    # 所属による絞り込み
+    if department:
+        unanswered_users = [
+            user for user in unanswered_users
+            if user.belong == department
+        ]
+
+    if request.method == 'POST':
+        
+        selected_ids = request.POST.getlist('selected_users')
+
+        valid_ids = [
+            int(user_id)
+            for user_id in selected_ids
+            if user_id.isascii() and user_id.isdecimal()
+        ]
+
+        selected_employees = CustomUser.objects.filter(
+            id__in=valid_ids,
+            is_active=True
+        )
+
+        # 未回答者だけを通知対象にする
+        selected_employees = [
+            user for user in selected_employees
+            if user.id not in answers
+        ]
+
     return render(request, 'pages/safety_unanswered.html', {
         'alerts': alerts,
         'selected_alert': selected_alert,
@@ -239,6 +305,8 @@ def safety_unanswered(request):
         'unanswered_count': unanswered_count,
         'answered_count': answered_count,
         'answer_rate': answer_rate,
+        'departments': departments,
+        'selected_department': department,
     })
 
 
