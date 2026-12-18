@@ -7,6 +7,11 @@
 <div class="login-container">
     <div class="card">
         <h2 class="page-title">ログイン</h2>
+        {% if error %}
+        <p class="error-message">
+            {{ error }}
+        </p>
+        {% endif %}
 
         <p class="page-description">
             安否確認システムを利用するにはログインしてください。
