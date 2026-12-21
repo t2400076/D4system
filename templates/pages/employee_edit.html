@@ -1,0 +1,93 @@
+
+{% extends 'base.html' %}
+
+{% block title %}社員情報編集 | 安否確認システム{% endblock %}
+
+{% block content %}
+
+<h2 class="page-title">社員情報編集</h2>
+
+<p class="page-description">
+    登録されている社員情報を変更できます。
+</p>
+
+<div class="card">
+
+    {% if error %}
+    <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>社員番号 *</label>
+            <input type="text" name="employee_id"
+                   value="{{ employee.username }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>姓 *</label>
+            <input type="text" name="last_name"
+                   value="{{ employee.last_name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>名 *</label>
+            <input type="text" name="first_name"
+                   value="{{ employee.first_name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>メールアドレス</label>
+            <input type="email" name="email"
+                   value="{{ employee.email }}">
+        </div>
+
+        <div class="form-group">
+            <label>所属 *</label>
+            <input type="text" name="belong"
+                   value="{{ employee.belong }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>住所</label>
+            <input type="text" name="address"
+                   value="{{ employee.address }}">
+        </div>
+
+        <div class="form-group">
+            <label>電話番号</label>
+            <input type="text" name="phone_number"
+                   value="{{ employee.phone_number }}">
+        </div>
+
+        <div class="form-group">
+            <label>新しいパスワード</label>
+            <input type="password" name="password"
+                   placeholder="変更する場合のみ入力">
+        </div>
+
+        <div class="form-group">
+            <label>管理者権限</label>
+            <label>
+                <input type="checkbox" name="is_staff"
+                       value="True"
+                       {% if employee.is_staff %}checked{% endif %}>
+                管理者として登録する
+            </label>
+        </div>
+
+        <button type="submit" class="btn">
+            変更を保存
+        </button>
+
+        <a href="{% url 'employee_detail' %}?id={{ employee.id }}"
+           class="btn btn-secondary">
+            キャンセル
+        </a>
+
+    </form>
+</div>
+
+{% endblock %}

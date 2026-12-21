@@ -16,6 +16,8 @@ urlpatterns = [
     # 社員管理
     path('employees/', views.employee_list, name='employee_list'),
     path('employees/detail/', views.employee_detail, name='employee_detail'),
+    path('employees/add/', views.employee_add, name='employee_add'),
+    path('employees/<int:employee_id>/edit/', views.employee_edit, name='employee_edit'),
 
     # 通知設定
     path('notifications/', views.notification_settings, name='notification_settings'),

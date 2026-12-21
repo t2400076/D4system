@@ -46,6 +46,11 @@
     <div class="section-header">
         <h3>社員一覧</h3>
         <span>登録社員数：{{ employees|length }}名</span>
+        {% if request.user.is_staff %}
+        <a href="{% url 'employee_add' %}" class="btn">
+            新しい社員を追加
+        </a>
+        {% endif %}
     </div>
 
     <table>
