@@ -1,0 +1,84 @@
+
+{% extends 'base.html' %}
+
+{% block title %}社員登録 | 安否確認システム{% endblock %}
+
+{% block content %}
+
+<h2 class="page-title">新しい社員を登録</h2>
+
+<p class="page-description">
+    新しい社員の情報を入力してください。
+</p>
+
+<div class="card">
+
+    {% if error %}
+    <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>社員番号 *</label>
+            <input type="text" name="employee_id" required>
+        </div>
+
+        <div class="form-group">
+            <label>姓 *</label>
+            <input type="text" name="last_name" required>
+        </div>
+
+        <div class="form-group">
+            <label>名 *</label>
+            <input type="text" name="first_name" required>
+        </div>
+
+        <div class="form-group">
+            <label>メールアドレス</label>
+            <input type="email" name="email">
+        </div>
+
+        <div class="form-group">
+            <label>所属 *</label>
+            <input type="text" name="belong" required>
+        </div>
+
+        <div class="form-group">
+            <label>住所</label>
+            <input type="text" name="address">
+        </div>
+
+        <div class="form-group">
+            <label>電話番号</label>
+            <input type="text" name="phone_number">
+        </div>
+
+        <div class="form-group">
+            <label>初期パスワード *</label>
+            <input type="password" name="password" required>
+        </div>
+
+        <div class="form-group">
+            <div class="form-group">
+                <label>管理者権限</label>
+                <label>
+                    <input type="checkbox" name="is_staff" value="True">
+                    管理者として登録する
+                </label>
+            </div>
+
+        <button type="submit" class="btn">
+            社員を登録
+        </button>
+
+        <a href="{% url 'employee_list' %}"
+           class="btn btn-secondary">
+            戻る
+        </a>
+
+    </form>
+</div>
+
+{% endblock %}

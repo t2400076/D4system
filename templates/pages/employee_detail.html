@@ -75,6 +75,12 @@
     </table>
 </div>
 
+{% if request.user.is_staff %}
+<a href="{% url 'employee_edit' employee.id %}" class="btn">
+    社員情報を編集
+</a>
+{% endif %}
+
 <a href="{% url 'employee_list' %}" class="btn btn-secondary">
     社員一覧に戻る
 </a>

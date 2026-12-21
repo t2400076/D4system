@@ -12,16 +12,19 @@ from django.utils import timezone
 from common.models import CustomUser, Alerm_info, safety
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
-from django.contrib.auth.decorators import login_required
 from common.models import safety, Alerm_info
 from common.models import CustomUser
 from django.db.models import Q
+from django.contrib.auth.decorators import user_passes_test
 
 
 def placeholder(request, title):
     return render(request, 'pages/placeholder.html', {'page_title': title})
 
-@login_required(login_url='login')
+    return render(request, 'pages/placeholder.html', {
+        'page_title': title,
+    })
+
 def safety_input(request):
 
     if request.method == 'POST':
@@ -383,7 +386,7 @@ def earthquake_register(request):
 def earthquake_detail(request):
     return render(request, 'pages/earthquake_detail.html')
 
-
+#@user_passes_test(lambda user: user.is_staff, login_url='home')
 def employee_list(request):
     keyword = request.GET.get('keyword', '')
     department = request.GET.get('department', '')
@@ -417,7 +420,7 @@ def employee_list(request):
         'departments': departments,
     })
 
-
+#@user_passes_test(lambda user: user.is_staff, login_url='home')
 def employee_detail(request):
     employee_id = request.GET.get('id')
 
@@ -431,6 +434,117 @@ def employee_detail(request):
     return render(request, 'pages/employee_detail.html', {
         'employee': employee,
     })
+
+
+#@user_passes_test(lambda user: user.is_staff, login_url='home')
+def employee_add(request):
+
+    if request.method == 'POST':
+        employee_id = request.POST.get('employee_id', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        first_name = request.POST.get('first_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        belong = request.POST.get('belong', '').strip()
+        address = request.POST.get('address', '').strip()
+        phone_number = request.POST.get('phone_number', '').strip()
+        password = request.POST.get('password', '')
+        is_staff = request.POST.get('is_staff') == 'True'
+
+        # 必須項目の確認
+        if not all([
+            employee_id, last_name, first_name,
+            belong, password
+        ]):
+            return render(request, 'pages/employee_add.html', {
+                'error': '必須項目を入力してください。',
+            })
+
+        # 社員番号の重複確認
+        if CustomUser.objects.filter(username=employee_id).exists():
+            return render(request, 'pages/employee_add.html', {
+                'error': 'この社員番号は既に登録されています。',
+            })
+
+        # 社員情報を登録
+        employee = CustomUser(
+            username=employee_id,
+            last_name=last_name,
+            first_name=first_name,
+            email=email,
+            belong=belong,
+            address=address,
+            phone_number=phone_number,
+            is_staff=is_staff,
+        )
+
+        # パスワードを安全に保存
+        employee.set_password(password)
+        employee.save()
+
+        return redirect('employee_list')
+
+    return render(request, 'pages/employee_add.html')
+
+
+#@user_passes_test(lambda user: user.is_staff, login_url='home')
+def employee_edit(request, employee_id):
+
+    employee = CustomUser.objects.filter(id=employee_id).first()
+
+    if employee is None:
+        return redirect('employee_list')
+
+    if request.method == 'POST':
+        employee_id_number = request.POST.get('employee_id', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        first_name = request.POST.get('first_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        belong = request.POST.get('belong', '').strip()
+        address = request.POST.get('address', '').strip()
+        phone_number = request.POST.get('phone_number', '').strip()
+        password = request.POST.get('password', '')
+
+        # 必須項目の確認
+        if not all([employee_id_number, last_name, first_name, belong]):
+            return render(request, 'pages/employee_edit.html', {
+                'employee': employee,
+                'error': '必須項目を入力してください。',
+            })
+
+        # 社員番号の重複確認（自分自身は除外）
+        if CustomUser.objects.filter(
+            username=employee_id_number
+        ).exclude(id=employee.id).exists():
+            return render(request, 'pages/employee_edit.html', {
+                'employee': employee,
+                'error': 'この社員番号は既に使用されています。',
+            })
+
+        # 社員情報を更新
+        employee.username = employee_id_number
+        employee.last_name = last_name
+        employee.first_name = first_name
+        employee.email = email
+        employee.belong = belong
+        employee.address = address
+        employee.phone_number = phone_number
+
+        # 管理者権限を更新
+        employee.is_staff = request.POST.get('is_staff') == 'True'
+
+        # パスワードが入力された場合だけ変更
+        if password:
+            employee.set_password(password)
+
+        employee.save()
+
+        return redirect('employee_list')
+
+    return render(request, 'pages/employee_edit.html', {
+        'employee': employee,
+    })
+
+
 
 
 def notification_settings(request):
