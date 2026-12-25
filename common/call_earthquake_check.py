@@ -16,7 +16,7 @@ alerts = get_alert_info()
 if alerts:
     alert = alerts[0]
     mail_addresses = list(
-        CustomUser.objects.exclude(email="").values_list("email", flat=True)
+        CustomUser.objects.filter(is_active=True).exclude(email="").values_list("email", flat=True)
     )
     send_mails(mail_addresses)
     Alerm_info.objects.create(
