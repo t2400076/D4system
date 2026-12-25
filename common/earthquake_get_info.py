@@ -100,8 +100,8 @@ def is_alert_registered(origin_time):
         earthquake_place_time__lt=second_start + timedelta(seconds=1),
     ).exists()
 
-# 検索結果を返す
-return alert_exists
+    # 検索結果を返す
+    return alert_exists
 
 #地震を設定しているファイルを読み込む
 def load_config():
