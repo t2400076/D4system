@@ -66,6 +66,21 @@ def safety_input(request):
         else:
             place = location_choices.get(location)
 
+        # 出社可否
+        attendance_choices = {
+                'possible': True,
+                'difficult' : False,
+                'undecided' : None,
+        }
+
+        can_go_work = attendance_choices.get(
+                request.POST.get('attendance_status')
+        )
+
+        #コメント
+        comment = request.POST.get('comment', '')
+
+
         # 入力内容の確認
         if person_safety is None or family_safety is None or not place:
             return render(request, 'pages/safety_input.html', {
@@ -90,6 +105,9 @@ def safety_input(request):
                 'person_safety': person_safety,
                 'family_safety': family_safety,
                 'plase': place,
+                'can_go_work' : can_go_work,
+                'comment' : comment,
+                'anser_time': timezone.now(),
                 }
                 )
 
@@ -224,7 +242,21 @@ def safety_list(request):
 
 
 def safety_detail(request):
-    return render(request, 'pages/safety_detail.html')
+    # 最新の地震情報を取得
+    alert = Alerm_info.objects.order_by('-Alerm_id').first()
+
+    # ログイン中のユーザーの安否情報を取得
+    safety_data = None
+
+    if alert is not None:
+        safety_data = safety.objects.filter(
+            Alerm=alert,
+            user=request.user
+        ).first()
+
+    return render(request, 'pages/safety_detail.html', {
+        'safety': safety_data,
+    })
 
 
 def safety_unanswered(request):
@@ -431,8 +463,22 @@ def employee_detail(request):
             'error': '社員情報が見つかりません。',
         })
 
+    # 最新の地震情報を取得
+    alerts, latest_alert = get_alerts_and_selected(request)
+
+    # 対象社員の最新の安否情報を取得
+    safety_data = None
+
+    if latest_alert is not None:
+        safety_data = safety.objects.filter(
+            Alerm=latest_alert,
+            user=employee
+        ).order_by('-anser_time', '-anser_id').first()
+
     return render(request, 'pages/employee_detail.html', {
         'employee': employee,
+        'safety': safety_data,
+        'latest_alert': latest_alert,
     })
 
 
@@ -551,8 +597,8 @@ def notification_settings(request):
     return render(request, 'pages/notification_settings.html')
 
 
+
 def login_page(request):
-    return render(request, 'pages/login.html')
     if request.method == 'POST':
         employee_id = request.POST.get('employee_id')
         password = request.POST.get('password')
@@ -572,3 +618,4 @@ def login_page(request):
         })
 
     return render(request, 'pages/login.html')
+
