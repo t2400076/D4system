@@ -150,7 +150,7 @@ def make_mock_earthquake(data):
     return {
         "earthquake_detected": data.get("earthquake_detected", False) is True,
         "event_id": data.get("event_id", "earthquake-mock"),
-        "origin_time": data.get("origin_time"),
+        "origin_time": timezone.now() if data.get("earthquake_detected") is True else None,
         "hypocenter": data.get("hypocenter"),
         "max_intensity": maximum,
         "max_intensity_label": format_intensity(maximum),
@@ -442,7 +442,11 @@ class Alert_info:
         alerts = []
         for earthquake_data in self.earthquake_list_info.search():
             alert = self.create(earthquake_data)
-            if alert is not None and not is_alert_registered(alert["origin_time"]):
+            if (
+                alert is not None
+                and alert["origin_time"] is not None
+                and not is_alert_registered(alert["origin_time"])
+            ):
                 alerts.append(alert)
         return alerts
 
@@ -471,6 +475,7 @@ def get_alert_info():
             earthquake["earthquake_detected"]
             and earthquake["regions"]
             and is_intensity_at_least(earthquake["max_intensity"], 4)
+            and earthquake["origin_time"] is not None
             and not is_alert_registered(earthquake["origin_time"])
         ):
             return [earthquake]
