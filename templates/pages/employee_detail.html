@@ -1,15 +1,18 @@
 
 {% extends 'base.html' %}
+{% load tz %}
 
 {% block title %}社員詳細 | 安否確認システム{% endblock %}
 
 {% block content %}
+
 <h2 class="page-title">社員詳細</h2>
 
 <p class="page-description">
-    社員の基本情報と連絡先を確認できます。
+    社員の基本情報と連絡先、最新の安否確認情報を確認できます。
 </p>
 
+<!-- 基本情報 -->
 <div class="card">
     <h3>基本情報</h3>
 
@@ -37,6 +40,7 @@
     </table>
 </div>
 
+<!-- 連絡先・所在地 -->
 <div class="card">
     <h3>連絡先・所在地</h3>
 
@@ -56,33 +60,64 @@
     </table>
 </div>
 
+<!-- 安否確認情報 -->
 <div class="card">
-    <h3>安否確認情報</h3>
+    <h3>最新の地震情報に対する安否確認情報</h3>
 
+    {% if safety %}
     <table>
         <tr>
-            <th>最新の安否状況</th>
-            <td>無事</td>
+            <th>本人の安否状況</th>
+            <td>{{ safety.get_person_safety_display }}</td>
+        </tr>
+        <tr>
+            <th>家族の安否</th>
+            <td>{{ safety.get_family_safety_display }}</td>
+        </tr>
+        <tr>
+            <th>現在地</th>
+            <td>{{ safety.plase }}</td>
+        </tr>
+        <tr>
+            <th>出社可否</th>
+            <td>
+                {% if safety.can_go_work == True %}
+                    出社可能
+                {% elif safety.can_go_work == False %}
+                    出社困難
+                {% else %}
+                    未定・判断できない
+                {% endif %}
+            </td>
         </tr>
         <tr>
             <th>最終回答日時</th>
-            <td>2026年12月7日 18:30</td>
+            <td>
+                {{ safety.anser_time|localtime|date:"Y年n月j日 G:i" }}
+            </td>
         </tr>
         <tr>
             <th>コメント</th>
-            <td>自宅にいます。問題ありません。</td>
+            <td>{{ safety.comment|default:"コメントなし" }}</td>
         </tr>
     </table>
+
+    {% else %}
+    <p>この地震情報に対する安否回答はありません。</p>
+    {% endif %}
 </div>
 
-{% if request.user.is_staff %}
-<a href="{% url 'employee_edit' employee.id %}" class="btn">
-    社員情報を編集
-</a>
-{% endif %}
+<!-- 操作ボタン -->
+<div class="card">
+    {% if request.user.is_staff %}
+        <a href="{% url 'employee_edit' employee.id %}" class="btn">
+            社員情報を編集
+        </a>
+    {% endif %}
 
-<a href="{% url 'employee_list' %}" class="btn btn-secondary">
-    社員一覧に戻る
-</a>
+    <a href="{% url 'employee_list' %}" class="btn btn-secondary">
+        社員一覧に戻る
+    </a>
+</div>
 
 {% endblock %}

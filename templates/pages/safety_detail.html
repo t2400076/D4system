@@ -35,19 +35,32 @@
     <table>
         <tr>
             <th>回答状況</th>
-            <td>無事</td>
+            <td>{{ safety.get_person_safety_display }}</td>
         </tr>
         <tr>
             <th>現在地</th>
-            <td>山梨県甲府市</td>
+            <td>{{ safety.plase }}</td>
         </tr>
         <tr>
             <th>回答日時</th>
-            <td>2026年12月7日 18:30</td>
+            <td>{% load tz %}
+                {{ safety.anser_time|localtime|date:"Y年n月j日 G:i" }}</td>
+        </tr>
+        <tr>
+            <th>出社可否</th>
+            <td>
+                {% if safety.can_go_work == True %}
+                    出社可能
+                {% elif safety.can_go_work == False %}
+                    出社困難
+                {% else %}
+                    未定・判断できない
+                {% endif %}
+            </td>
         </tr>
         <tr>
             <th>コメント</th>
-            <td>自宅にいます。けがはありません。</td>
+            <td>{{ safety.comment|default:"コメントなし" }}</td>
         </tr>
     </table>
 </div>

@@ -135,7 +135,11 @@
                             -
                             {% endif %}
                         </td>
-                        <td><a href="{% url 'safety_detail' %}">詳細</a></td>
+                        <td>
+                            <a href="{% url 'employee_detail' %}?id={{ item.user.id }}&alert_id={{ selected_alert_id }}">
+                                詳細
+                            </a>
+                        </td>
                     </tr>
                     {% empty %}
                     <tr>

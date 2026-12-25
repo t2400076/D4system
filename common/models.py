@@ -64,6 +64,7 @@ class safety(models.Model):
 
     plase = models.CharField(max_length=64, blank =False,default ="")#安否回答者の現在地
     can_go_work = models.BooleanField(blank =False,default=None,null=True)#出勤可能かどうか
+    comment = models.TextField(blank=True, default="")  # コメント
     anser_time = models.DateTimeField(auto_now_add=True)#回答時間
 
 
