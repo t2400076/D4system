@@ -45,4 +45,7 @@ def send1_mail(user):
 #引数で受け取ったメールアドレスのリスト全員にメールを送る
 def send_mails(users):
     for user in users:
-        send1_mail(user)
+        try:
+            send1_mail(user)
+        except Exception:
+            pass
