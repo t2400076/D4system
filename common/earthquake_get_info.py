@@ -148,6 +148,7 @@ def make_mock_earthquake(data):
                 })
 
     return {
+        "earthquake_detected": data.get("earthquake_detected", False) is True,
         "event_id": data.get("event_id", "earthquake-mock"),
         "origin_time": data.get("origin_time"),
         "hypocenter": data.get("hypocenter"),
@@ -448,7 +449,8 @@ class Alert_info:
 ##一覧についてこれを呼び出す
 def main_use():
     if use_mock_data():
-        return [make_mock_earthquake(load_mock_data())]
+        earthquake = make_mock_earthquake(load_mock_data())
+        return [earthquake] if earthquake["earthquake_detected"] else []
 
     #設定ファイルの読み込み
     config = load_config()
@@ -466,7 +468,9 @@ def get_alert_info():
     if use_mock_data():
         earthquake = make_mock_earthquake(load_mock_data())
         if (
-            is_intensity_at_least(earthquake["max_intensity"], 4)
+            earthquake["earthquake_detected"]
+            and earthquake["regions"]
+            and is_intensity_at_least(earthquake["max_intensity"], 4)
             and not is_alert_registered(earthquake["origin_time"])
         ):
             return [earthquake]
