@@ -110,7 +110,7 @@ def get_alerts_and_selected(request):
         earthquake_place_time__lte=now,
     ).order_by('-earthquake_place_time', '-Alerm_id')
     selected = alerts.first()
-    raw_id = request.GET.get('alert_id', '')
+    raw_id = request.GET.get('alert_id') or request.POST.get('alert_id', '')
     if raw_id.isascii() and raw_id.isdecimal():
         candidate = alerts.filter(Alerm_id=int(raw_id)).first()
         if candidate is not None:
@@ -257,6 +257,8 @@ def safety_unanswered(request):
     # 回答率は回答レコードが存在する人数を基準とする
     answered_count = total_users - unanswered_count
     answer_rate = round(answered_count / total_users * 100, 1) if total_users else 0
+    notification_message = None
+    notification_error = None
 
     # 検索は表示行だけに適用。集計値は全対象社員が基準
     if keyword:
@@ -306,6 +308,21 @@ def safety_unanswered(request):
             if user.id not in answers
         ]
 
+        mail_addresses = [
+            user.email for user in selected_employees
+            if user.email
+        ]
+        if not mail_addresses:
+            notification_error = 'メールアドレスが登録された送信対象者がいません。'
+        else:
+            try:
+                from myproject.mail import send_mails
+
+                send_mails(mail_addresses)
+                notification_message = f'{len(mail_addresses)}名に通知メールを送信しました。'
+            except Exception:
+                notification_error = '通知メールの送信に失敗しました。'
+
     return render(request, 'pages/safety_unanswered.html', {
         'alerts': alerts,
         'selected_alert': selected_alert,
@@ -318,6 +335,8 @@ def safety_unanswered(request):
         'answer_rate': answer_rate,
         'departments': departments,
         'selected_department': department,
+        'notification_message': notification_message,
+        'notification_error': notification_error,
     })
 
 
