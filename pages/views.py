@@ -2,7 +2,12 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
-from common.earthquake_get_info import EarthquakeFetchError, load_config, main_use
+from common.earthquake_get_info import (
+    EarthquakeFetchError,
+    is_alert_registered,
+    load_config,
+    main_use,
+)
 from common.models import Alerm_info
 from datetime import timedelta
 
@@ -369,6 +374,10 @@ def earthquake_register(request):
         except ValueError:
             errors.append('震度は0から7までの整数で入力してください。')
             intensity = None
+
+        #地震重複時の処理
+        if place_time is not None and not errors and is_alert_registered(place_time):
+            errors.append('同じ発生日時（秒まで）の地震情報は登録できません。')
 
         if not errors:
             Alerm_info.objects.create(
