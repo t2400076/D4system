@@ -123,10 +123,43 @@
                 <option value="富士河口湖町">富士河口湖町</option>
                 <option value="小菅村">小菅村</option>
                 <option value="丹波山村">丹波山村</option>
+                <option value="県外">県外</option>
             </select>
 
         </div>
     </div>
+    <!-- 出社可否 -->
+     <div class="card">
+        <h3>出社可否</h3>
+        
+        <label>
+            <input type="radio" name="attendance_status"
+            value="possible" required>
+            出社可能
+        </label><br>
+
+        <label>
+            <input type="radio" name="attendance_status"
+            value="difficult">
+            出社困難
+        </label><br>
+        
+        <label>
+            <input type="radio" name="attendance_status"
+            value="undecided">
+            未定・判断できない
+        </label>
+    </div>
+    
+    <!-- コメント -->
+     <div class="card">
+        <h3>コメント</h3>
+        <textarea name="comment"
+        rows="4"
+        placeholder="現在の状況や連絡事項を入力してください。"
+        style="width: 100%;"></textarea>
+    </div>
+
 
     <!-- 送信ボタン -->
     <button type="submit" class="btn btn-primary">

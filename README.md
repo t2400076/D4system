@@ -27,6 +27,9 @@ setting.pyにて
     },
     ```
     これを削除
+
+
+- .envのファイルをmyprojectディレクトリに作成し、.env.exampleの内容をコピーメールアドレスとパスワードを入れる
     
 # 導入ライブラリ
 - python -m pip install -r requirements.txt

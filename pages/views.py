@@ -2,7 +2,12 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
-from common.earthquake_get_info import EarthquakeFetchError, load_config, main_use
+from common.earthquake_get_info import (
+    EarthquakeFetchError,
+    is_alert_registered,
+    load_config,
+    main_use,
+)
 from common.models import Alerm_info
 from datetime import timedelta
 
@@ -66,6 +71,21 @@ def safety_input(request):
         else:
             place = location_choices.get(location)
 
+        # 出社可否
+        attendance_choices = {
+                'possible': True,
+                'difficult' : False,
+                'undecided' : None,
+        }
+
+        can_go_work = attendance_choices.get(
+                request.POST.get('attendance_status')
+        )
+
+        #コメント
+        comment = request.POST.get('comment', '')
+
+
         # 入力内容の確認
         if person_safety is None or family_safety is None or not place:
             return render(request, 'pages/safety_input.html', {
@@ -90,6 +110,9 @@ def safety_input(request):
                 'person_safety': person_safety,
                 'family_safety': family_safety,
                 'plase': place,
+                'can_go_work' : can_go_work,
+                'comment' : comment,
+                'anser_time': timezone.now(),
                 }
                 )
 
@@ -108,7 +131,7 @@ def get_alerts_and_selected(request):
         earthquake_place_time__lte=now,
     ).order_by('-earthquake_place_time', '-Alerm_id')
     selected = alerts.first()
-    raw_id = request.GET.get('alert_id', '')
+    raw_id = request.GET.get('alert_id') or request.POST.get('alert_id', '')
     if raw_id.isascii() and raw_id.isdecimal():
         candidate = alerts.filter(Alerm_id=int(raw_id)).first()
         if candidate is not None:
@@ -282,7 +305,21 @@ def safety_list(request):
 
 
 def safety_detail(request):
-    return render(request, 'pages/safety_detail.html')
+    # 最新の地震情報を取得
+    alert = Alerm_info.objects.order_by('-Alerm_id').first()
+
+    # ログイン中のユーザーの安否情報を取得
+    safety_data = None
+
+    if alert is not None:
+        safety_data = safety.objects.filter(
+            Alerm=alert,
+            user=request.user
+        ).first()
+
+    return render(request, 'pages/safety_detail.html', {
+        'safety': safety_data,
+    })
 
 
 def safety_unanswered(request):
@@ -313,6 +350,8 @@ def safety_unanswered(request):
     # 回答率は回答レコードが存在する人数を基準とする
     answered_count = total_users - unanswered_count
     answer_rate = round(answered_count / total_users * 100, 1) if total_users else 0
+    notification_message = None
+    notification_error = None
 
     # 検索は表示行だけに適用。集計値は全対象社員が基準
     if keyword:
@@ -362,6 +401,21 @@ def safety_unanswered(request):
             if user.id not in answers
         ]
 
+        mail_addresses = [
+            user.email for user in selected_employees
+            if user.email
+        ]
+        if not mail_addresses:
+            notification_error = 'メールアドレスが登録された送信対象者がいません。'
+        else:
+            try:
+                from myproject.mail import send_mails
+
+                send_mails(mail_addresses)
+                notification_message = f'{len(mail_addresses)}名に通知メールを送信しました。'
+            except Exception:
+                notification_error = '通知メールの送信に失敗しました。'
+
     return render(request, 'pages/safety_unanswered.html', {
         'alerts': alerts,
         'selected_alert': selected_alert,
@@ -374,6 +428,8 @@ def safety_unanswered(request):
         'answer_rate': answer_rate,
         'departments': departments,
         'selected_department': department,
+        'notification_message': notification_message,
+        'notification_error': notification_error,
     })
 
 
@@ -430,6 +486,10 @@ def earthquake_register(request):
         except ValueError:
             errors.append('震度は0から7までの整数で入力してください。')
             intensity = None
+
+        #地震重複時の処理
+        if place_time is not None and not errors and is_alert_registered(place_time):
+            errors.append('同じ発生日時（秒まで）の地震情報は登録できません。')
 
         if not errors:
             Alerm_info.objects.create(
@@ -489,8 +549,22 @@ def employee_detail(request):
             'error': '社員情報が見つかりません。',
         })
 
+    # 最新の地震情報を取得
+    alerts, latest_alert = get_alerts_and_selected(request)
+
+    # 対象社員の最新の安否情報を取得
+    safety_data = None
+
+    if latest_alert is not None:
+        safety_data = safety.objects.filter(
+            Alerm=latest_alert,
+            user=employee
+        ).order_by('-anser_time', '-anser_id').first()
+
     return render(request, 'pages/employee_detail.html', {
         'employee': employee,
+        'safety': safety_data,
+        'latest_alert': latest_alert,
     })
 
 
@@ -609,8 +683,8 @@ def notification_settings(request):
     return render(request, 'pages/notification_settings.html')
 
 
+
 def login_page(request):
-    return render(request, 'pages/login.html')
     if request.method == 'POST':
         employee_id = request.POST.get('employee_id')
         password = request.POST.get('password')
@@ -630,3 +704,4 @@ def login_page(request):
         })
 
     return render(request, 'pages/login.html')
+

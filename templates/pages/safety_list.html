@@ -116,8 +116,18 @@
                             {% else %}<span class="status-label status-unanswered">未回答</span>{% endif %}
                         </td>
                         <td>{{ item.plase|default:"-" }}</td>
-                        <td>{% if item.anser_time %}{{ item.anser_time|date:"Y/m/d H:i" }}{% else %}-{% endif %}</td>
-                        <td><a href="{% url 'safety_detail' %}?answer_id={{ item.answer.anser_id }}">詳細</a></td>
+                        <td>
+                            {% if item.anser_time %}
+                            {{ item.anser_time|date:"Y/m/d H:i" }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'employee_detail' %}?id={{ item.user.id }}&alert_id={{ selected_alert_id }}">
+                                詳細
+                            </a>
+                        </td>
                     </tr>
                     {% endif %}
                     {% empty %}

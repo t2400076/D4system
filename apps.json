@@ -1,0 +1,9 @@
+{
+    "dumy":["本番用のcronによる定期実行のファイル"],
+    "cron": [
+    {
+      "command": "python -m common.call_earthquake_check",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}

@@ -128,8 +128,13 @@
         <h3>未回答者への対応</h3>
         <p>未回答者には電話などで直接状況を確認してください。</p>
         <p id="selection-count" aria-live="polite">選択人数：0名</p>
-        <p>※通知送信機能は未実装です。選択操作だけではメールは送信されません。</p>
-        <button type="button" class="btn btn-primary" disabled>選択した社員に通知（準備中）</button>
+        {% if notification_message %}
+        <p class="success">{{ notification_message }}</p>
+        {% endif %}
+        {% if notification_error %}
+        <p class="error">{{ notification_error }}</p>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">選択した社員に通知</button>
     </div>
 </form>
 {% else %}
