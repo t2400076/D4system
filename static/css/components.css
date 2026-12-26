@@ -224,3 +224,122 @@ th {
         justify-content: flex-start;
     }
 }
+
+/* ===== 回答率の円グラフ ===== */
+
+.response-summary {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+/* 円グラフ */
+.response-chart {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+
+    background: conic-gradient(
+        #27ae60 0%,
+        #27ae60 var(--answer-rate),
+        #f1c40f var(--answer-rate),
+        #f1c40f 100%
+    );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 中央の白い円 */
+.response-chart-center {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    background-color: white;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 回答率 */
+.response-chart-center strong {
+    font-size: 28px;
+    color: #2c3e50;
+}
+
+/* ラベル */
+.response-chart-center span {
+    font-size: 14px;
+    color: #666;
+}
+
+/* 人数表示 */
+.response-stats p {
+    margin: 10px 0;
+    font-size: 15px;
+}
+
+/* ===== 安否状況の積み上げ横棒グラフ ===== */
+
+.safety-stacked-bar {
+    display: flex;
+    width: 100%;
+    height: 32px;
+    background-color: #e5e7eb;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.stacked-safe {
+    background-color: #27ae60;
+    height: 100%;
+}
+
+.stacked-injured {
+    background-color: #e74c3c;
+    height: 100%;
+}
+
+.stacked-unknown {
+    background-color: #f1c40f;
+    height: 100%;
+}
+
+.safety-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.safety-chart-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.safety-chart-legend i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+}
+
+.legend-safe {
+    background-color: #27ae60;
+}
+
+.legend-injured {
+    background-color: #e74c3c;
+}
+
+.legend-unknown {
+    background-color: #f1c40f;
+}

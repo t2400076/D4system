@@ -5,6 +5,39 @@
 <h2 class="page-title">未回答者一覧</h2>
 <p class="page-description">選択した発報に回答していない社員を確認できます。</p>
 
+{% if selected_alert %}
+<div class="card">
+    <h3>回答状況</h3>
+
+    <p>
+        対象発報：
+        {{ selected_alert.earthquake_place_time|date:"Y/m/d H:i" }}
+        / {{ selected_alert.earthquake_place }}
+    </p>
+
+    <div class="response-summary">
+
+        <!-- 円グラフ -->
+        <div class="response-chart"
+             style="--answer-rate: {{ answer_rate }}%;">
+
+            <div class="response-chart-center">
+                <strong>{{ answer_rate }}%</strong>
+                <span>回答率</span>
+            </div>
+
+        </div>
+
+        <!-- 回答人数 -->
+        <div class="response-stats">
+            <p>対象社員数：{{ total_users }}名</p>
+            <p>🟢 回答済み：{{ answered_count }}名</p>
+            <p>🟡 未回答：{{ unanswered_count }}名</p>
+        </div>
+
+    </div>
+</div>
+
 <!-- 発報・社員・所属検索 -->
 <div class="card safety-search">
     <h3>検索・絞り込み</h3>
@@ -42,16 +75,6 @@
     </form>
 </div>
 
-{% if selected_alert %}
-<div class="card">
-    <h3>回答状況</h3>
-    <p>対象発報：{{ selected_alert.earthquake_place_time|date:"Y/m/d H:i" }} / {{ selected_alert.earthquake_place }}</p>
-    <p>未回答者数：{{ unanswered_count }}名</p>
-    <p>対象社員数：{{ total_users }}名</p>
-    <p>回答済み：{{ answered_count }}名</p>
-    <p>回答率：{{ answer_rate }}%</p>
-</div>
-
 <!-- 表示中の未回答者を選択。通知送信処理は未実装 -->
 <form id="notification-selection-form" method="POST" action="{% url 'safety_unanswered' %}">
     {% csrf_token %}
@@ -71,7 +94,7 @@
                         <th>社員番号</th>
                         <th>氏名</th>
                         <th>所属</th>
-                        <th>回答状況</th>
+                        <th>詳細</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,7 +107,7 @@
                         <td>{{ user.id|stringformat:"04d" }}</td>
                         <td>{{ user.last_name }} {{ user.first_name }}</td>
                         <td>{{ user.belong|default:"未登録" }}</td>
-                        <td><span class="status-label status-unanswered">未回答</span></td>
+                        <td></td>
                     </tr>
                     {% empty %}
                     <tr>
