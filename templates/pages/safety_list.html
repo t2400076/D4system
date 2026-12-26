@@ -1,5 +1,4 @@
 {% extends 'base.html' %}
-
 {% block title %}安否状況確認 | 安否確認システム{% endblock %}
 
 {% block content %}
@@ -7,7 +6,7 @@
     <h2 class="page-title">安否状況確認</h2>
     <p class="page-description">直近2週間の発報情報から社員の安否状況を確認できます。</p>
 
-    <!-- 発報情報・検索・絞り込み -->
+    <!-- 発報・社員・所属・安否状況の検索 -->
     <div class="card safety-search">
         <h3>検索・絞り込み</h3>
         <form class="safety-search-form" method="GET" action="{% url 'safety_list' %}">
@@ -16,34 +15,26 @@
                 <select id="alert-select" name="alert_id">
                     {% for alert in alerts %}
                     <option value="{{ alert.Alerm_id }}" {% if alert.Alerm_id == selected_alert_id %}selected{% endif %}>
-                        {{ alert.earthquake_place_time|date:"Y/m/d H:i" }} {{ alert.earthquake_place }}
-                        震度{{ alert.earthquake_seismic_intensity|floatformat:"-1" }}
+                        {{ alert.earthquake_place_time|date:"Y/m/d H:i" }} {{ alert.earthquake_place }} 震度{{ alert.earthquake_seismic_intensity|floatformat:"-1" }}
                     </option>
                     {% empty %}
                     <option value="">発報情報がありません</option>
                     {% endfor %}
                 </select>
             </div>
-
             <div class="search-item">
                 <label for="employee-search">社員名・社員番号</label>
-                <input id="employee-search" type="text" name="keyword"
-                       value="{{ keyword|default:'' }}" placeholder="社員名・社員番号を入力">
+                <input id="employee-search" type="text" name="keyword" value="{{ keyword|default:'' }}" placeholder="社員名・社員番号を入力">
             </div>
-
-            <!-- 所属による絞り込み -->
             <div class="search-item">
                 <label for="department">所属</label>
                 <select id="department" name="department">
                     <option value="">すべて</option>
                     {% for dept in departments %}
-                    <option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>
-                        {{ dept }}
-                    </option>
+                    <option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>
                     {% endfor %}
                 </select>
             </div>
-
             <div class="search-item">
                 <label for="safety-status">安否状況</label>
                 <select id="safety-status" name="status">
@@ -53,7 +44,6 @@
                     <option value="unknown" {% if status == 'unknown' %}selected{% endif %}>確認中・その他</option>
                 </select>
             </div>
-
             <div class="search-buttons">
                 <button type="submit" class="btn btn-primary">検索</button>
                 <a href="{% url 'safety_list' %}" class="btn btn-secondary">クリア</a>
@@ -75,11 +65,19 @@
         </div>
 
         {% if latest_alert %}
-        <div class="safety-count">
-            <p>対象社員数：{{ total_users }}名</p>
-            <p>回答済み：{{ answered_users }}名</p>
-            <p>未回答：{{ unanswered_users }}名</p>
-            <p>回答率：{{ answer_rate }}%</p>
+        <!-- 回答済み社員の内訳を1本の横棒で表示 -->
+        <div class="safety-bar-chart" role="group" aria-label="回答済み社員の安否状況の内訳">
+            <h3>安否状況の内訳（回答済み社員）</h3>
+            <div class="safety-stacked-bar">
+                <div class="stacked-safe" data-rate="{{ safe_rate|default:0 }}" title="無事"></div>
+                <div class="stacked-injured" data-rate="{{ injured_rate|default:0 }}" title="負傷"></div>
+                <div class="stacked-unknown" data-rate="{{ unknown_rate|default:0 }}" title="確認中・その他"></div>
+            </div>
+            <div class="safety-chart-legend">
+                <span><i class="legend-safe"></i>無事：{{ safe_count }}名（{{ safe_rate }}%）</span>
+                <span><i class="legend-injured"></i>負傷：{{ injured_count }}名（{{ injured_rate }}%）</span>
+                <span><i class="legend-unknown"></i>確認中・その他：{{ unknown_count }}名（{{ unknown_rate }}%）</span>
+            </div>
         </div>
         {% else %}
         <p class="safety-count">対象の発報情報がありません。</p>
@@ -100,53 +98,34 @@
                 </thead>
                 <tbody>
                     {% for item in safeties %}
+                    {% if item.answer %}
                     <tr {% if item.person_safety == 2 or item.person_safety == 3 or item.family_safety == 2 or item.family_safety == 3 %}class="safety-row-danger"{% endif %}>
                         <td>{{ item.user.id|stringformat:"04d" }}</td>
                         <td>{{ item.user.last_name }} {{ item.user.first_name }}</td>
                         <td>
-                            {% if item.person_safety == 1 %}
-                            <span class="status-label status-safe">無事</span>
-                            {% elif item.person_safety == 2 %}
-                            <span class="status-label status-injured">軽傷</span>
-                            {% elif item.person_safety == 3 %}
-                            <span class="status-label status-injured">重症</span>
-                            {% else %}
-                            <span class="status-label status-unanswered">確認中</span>
-                            {% endif %}
+                            {% if item.person_safety == 1 %}<span class="status-label status-safe">無事</span>
+                            {% elif item.person_safety == 2 %}<span class="status-label status-injured">軽傷</span>
+                            {% elif item.person_safety == 3 %}<span class="status-label status-injured">重症</span>
+                            {% else %}<span class="status-label status-unanswered">確認中</span>{% endif %}
                         </td>
                         <td>
-                            {% if item.family_safety == 1 %}
-                            <span class="status-label status-safe">全員無事</span>
-                            {% elif item.family_safety == 2 %}
-                            <span class="status-label status-injured">一部に被害あり</span>
-                            {% elif item.family_safety == 3 %}
-                            <span class="status-label status-injured">全員に被害あり</span>
-                            {% elif item.family_safety == 4 %}
-                            <span class="status-label status-unanswered">確認できない</span>
-                            {% else %}
-                            <span class="status-label status-unanswered">未回答</span>
-                            {% endif %}
+                            {% if item.family_safety == 1 %}<span class="status-label status-safe">全員無事</span>
+                            {% elif item.family_safety == 2 %}<span class="status-label status-injured">一部に被害あり</span>
+                            {% elif item.family_safety == 3 %}<span class="status-label status-injured">全員に被害あり</span>
+                            {% elif item.family_safety == 4 %}<span class="status-label status-unanswered">確認できない</span>
+                            {% else %}<span class="status-label status-unanswered">未回答</span>{% endif %}
                         </td>
                         <td>{{ item.plase|default:"-" }}</td>
-                        <td>
-                            {% if item.anser_time %}
-                            {{ item.anser_time|date:"Y/m/d H:i" }}
-                            {% else %}
-                            -
-                            {% endif %}
-                        </td>
-                        <td><a href="{% url 'safety_detail' %}">詳細</a></td>
+                        <td>{% if item.anser_time %}{{ item.anser_time|date:"Y/m/d H:i" }}{% else %}-{% endif %}</td>
+                        <td><a href="{% url 'safety_detail' %}?answer_id={{ item.answer.anser_id }}">詳細</a></td>
                     </tr>
+                    {% endif %}
                     {% empty %}
                     <tr>
                         <td colspan="7">
-                            {% if not latest_alert %}
-                            直近2週間の発報情報がありません。
-                            {% elif keyword or status or selected_department %}
-                            検索条件に一致する社員が見つかりませんでした。
-                            {% else %}
-                            回答済みの社員がいません。
-                            {% endif %}
+                            {% if not latest_alert %}直近2週間の発報情報がありません。
+                            {% elif keyword or status or selected_department %}検索条件に一致する社員が見つかりませんでした。
+                            {% else %}回答済みの社員がいません。{% endif %}
                         </td>
                     </tr>
                     {% endfor %}
@@ -155,4 +134,16 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.safety-stacked-bar > div').forEach(function (bar) {
+        const raw = Number.parseFloat(bar.dataset.rate);
+        const rate = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
+        bar.style.width = rate + '%';
+    });
+});
+</script>
 {% endblock %}

@@ -141,22 +141,64 @@ def safety_list(request):
         for user in users:
             total_users += 1
             answer = answers.get(user.id)
+
             if answer is None:
                 unanswered_users += 1
+
+                safeties.append({
+                    'user': user,
+                    'person_safety': None,
+                    'family_safety': None,
+                    'plase': '-',
+                    'anser_time': None,
+                    'answer': None,
+                })
                 continue
 
             answered_users += 1
             
             safeties.append({
                 'user': user,
-                'person_safety': answer.person_safety if answer else 0,
-                'family_safety': answer.family_safety if answer else 0,
-                'plase': answer.plase if answer else '-',
-                'anser_time': answer.anser_time if answer else None,
+                'person_safety': answer.person_safety,    
+                'family_safety': answer.family_safety,
+                'plase': answer.plase,
+                'anser_time': answer.anser_time,
                 'answer': answer,
             })
 
     answer_rate = round(answered_users / total_users * 100, 1) if total_users else 0
+    # 安否状況別の人数を集計
+    safe_count = 0
+    injured_count = 0
+    unknown_count = 0
+
+    for item in safeties:
+
+        person = item['person_safety']
+        family = item['family_safety']
+
+       # 負傷を優先
+        if person in [2, 3] or family in [2, 3]:
+            injured_count += 1
+
+        # 本人・家族ともに無事
+        elif person == 1 and family == 1:
+            safe_count += 1
+
+        # それ以外
+        else:
+            unknown_count += 1
+
+    # 横棒グラフの割合（回答済み人数を基準）
+    if answered_users > 0:
+        safe_rate = round(safe_count / answered_users * 100, 1)
+        injured_rate = round(injured_count / answered_users * 100, 1)
+        unknown_rate = round(unknown_count / answered_users * 100, 1)
+    else:
+        safe_rate = 0
+        injured_rate = 0
+        unknown_rate = 0
+
     keyword = request.GET.get('keyword', '').strip()
     status = request.GET.get('status', '')
 
@@ -205,7 +247,17 @@ def safety_list(request):
     elif status == 'injured':
         safeties = [item for item in safeties if item['person_safety'] in (2, 3) or item['family_safety'] in (2, 3)]
     elif status == 'unknown':
-        safeties = [item for item in safeties if item['answer'] is not None and item['person_safety'] == 0]
+        safeties = [
+            item for item in safeties
+            if (
+                item['person_safety'] not in [2, 3]
+                and item['family_safety'] not in [2, 3]
+                and not (
+                    item['person_safety'] == 1
+                    and item['family_safety'] == 1
+                )
+            )
+        ]
 
     return render(request, 'pages/safety_list.html', {
         'safeties': safeties,
@@ -220,6 +272,12 @@ def safety_list(request):
         'selected_alert_id': latest_alert.Alerm_id if latest_alert else None,
         'departments': departments,
         'selected_department': department,
+        'safe_count': safe_count,
+        'injured_count': injured_count,
+        'unknown_count': unknown_count,
+        'safe_rate': safe_rate,
+        'injured_rate': injured_rate,
+        'unknown_rate': unknown_rate,
     })
 
 
