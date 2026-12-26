@@ -2,10 +2,15 @@
 import json
 import time
 import logging
+from datetime import timedelta
 
 from pathlib import Path
 from urllib.request import urlopen
 from urllib.error import URLError
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+
+from common.models import Alerm_info
 
 #対象地域のパス
 CONFIG_PATH = Path(__file__).resolve().parent / "earthquake_data" / "place.json"
@@ -74,6 +79,30 @@ def is_intensity_at_least(value, minimum=4):
     current = intensity_value(value)
     return current is not None and current >= minimum
 
+
+def is_alert_registered(origin_time):
+    #文字列をdatetime型に変換する
+    if isinstance(origin_time, str):
+        origin_time = parse_datetime(origin_time)
+    #時刻が取得できなかった場合
+    if origin_time is None:
+        return False
+    #タイムゾーンを付与する
+    if timezone.is_naive(origin_time):
+        origin_time = timezone.make_aware(origin_time)
+
+    #マイクロ秒の切り捨てをする
+    second_start = origin_time.replace(microsecond=0)
+    
+    # データベースの検索
+    alert_exists = Alerm_info.objects.filter(
+        earthquake_place_time__gte=second_start,
+        earthquake_place_time__lt=second_start + timedelta(seconds=1),
+    ).exists()
+
+    # 検索結果を返す
+    return alert_exists
+
 #地震を設定しているファイルを読み込む
 def load_config():
     try:
@@ -119,8 +148,9 @@ def make_mock_earthquake(data):
                 })
 
     return {
+        "earthquake_detected": data.get("earthquake_detected", False) is True,
         "event_id": data.get("event_id", "earthquake-mock"),
-        "origin_time": data.get("origin_time"),
+        "origin_time": timezone.now() if data.get("earthquake_detected") is True else None,
         "hypocenter": data.get("hypocenter"),
         "max_intensity": maximum,
         "max_intensity_label": format_intensity(maximum),
@@ -412,14 +442,19 @@ class Alert_info:
         alerts = []
         for earthquake_data in self.earthquake_list_info.search():
             alert = self.create(earthquake_data)
-            if alert is not None:
+            if (
+                alert is not None
+                and alert["origin_time"] is not None
+                and not is_alert_registered(alert["origin_time"])
+            ):
                 alerts.append(alert)
         return alerts
 
 ##一覧についてこれを呼び出す
 def main_use():
     if use_mock_data():
-        return [make_mock_earthquake(load_mock_data())]
+        earthquake = make_mock_earthquake(load_mock_data())
+        return [earthquake] if earthquake["earthquake_detected"] else []
 
     #設定ファイルの読み込み
     config = load_config()
@@ -436,7 +471,13 @@ def main_use():
 def get_alert_info():
     if use_mock_data():
         earthquake = make_mock_earthquake(load_mock_data())
-        if is_intensity_at_least(earthquake["max_intensity"], 4):
+        if (
+            earthquake["earthquake_detected"]
+            and earthquake["regions"]
+            and is_intensity_at_least(earthquake["max_intensity"], 4)
+            and earthquake["origin_time"] is not None
+            and not is_alert_registered(earthquake["origin_time"])
+        ):
             return [earthquake]
         return []
 

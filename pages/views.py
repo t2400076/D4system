@@ -2,7 +2,12 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
-from common.earthquake_get_info import EarthquakeFetchError, load_config, main_use
+from common.earthquake_get_info import (
+    EarthquakeFetchError,
+    is_alert_registered,
+    load_config,
+    main_use,
+)
 from common.models import Alerm_info
 from datetime import timedelta
 
@@ -126,7 +131,7 @@ def get_alerts_and_selected(request):
         earthquake_place_time__lte=now,
     ).order_by('-earthquake_place_time', '-Alerm_id')
     selected = alerts.first()
-    raw_id = request.GET.get('alert_id', '')
+    raw_id = request.GET.get('alert_id') or request.POST.get('alert_id', '')
     if raw_id.isascii() and raw_id.isdecimal():
         candidate = alerts.filter(Alerm_id=int(raw_id)).first()
         if candidate is not None:
@@ -287,6 +292,8 @@ def safety_unanswered(request):
     # 回答率は回答レコードが存在する人数を基準とする
     answered_count = total_users - unanswered_count
     answer_rate = round(answered_count / total_users * 100, 1) if total_users else 0
+    notification_message = None
+    notification_error = None
 
     # 検索は表示行だけに適用。集計値は全対象社員が基準
     if keyword:
@@ -336,6 +343,21 @@ def safety_unanswered(request):
             if user.id not in answers
         ]
 
+        mail_addresses = [
+            user.email for user in selected_employees
+            if user.email
+        ]
+        if not mail_addresses:
+            notification_error = 'メールアドレスが登録された送信対象者がいません。'
+        else:
+            try:
+                from myproject.mail import send_mails
+
+                send_mails(mail_addresses)
+                notification_message = f'{len(mail_addresses)}名に通知メールを送信しました。'
+            except Exception:
+                notification_error = '通知メールの送信に失敗しました。'
+
     return render(request, 'pages/safety_unanswered.html', {
         'alerts': alerts,
         'selected_alert': selected_alert,
@@ -348,6 +370,8 @@ def safety_unanswered(request):
         'answer_rate': answer_rate,
         'departments': departments,
         'selected_department': department,
+        'notification_message': notification_message,
+        'notification_error': notification_error,
     })
 
 
@@ -404,6 +428,10 @@ def earthquake_register(request):
         except ValueError:
             errors.append('震度は0から7までの整数で入力してください。')
             intensity = None
+
+        #地震重複時の処理
+        if place_time is not None and not errors and is_alert_registered(place_time):
+            errors.append('同じ発生日時（秒まで）の地震情報は登録できません。')
 
         if not errors:
             Alerm_info.objects.create(
